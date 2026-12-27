@@ -446,7 +446,7 @@ const PAGES = [
 function redraw(id) {
   if (S.page !== id) return;
   const page = $("page"), top = page.scrollTop;
-  page.replaceChildren(...PAGES.find((p) => p[0] === id)[4]());
+  page.replaceChildren(...PAGES.find((p) => p[0] === id)[4]().flat(Infinity).filter(Boolean));
   page.scrollTop = top;
 }
 function go(id) {

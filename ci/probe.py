@@ -13,6 +13,7 @@ def get(name, version):
     data = urllib.request.urlopen(f"https://api.nuget.org/v3-flatcontainer/{name}/{version}/{name}.{version}.nupkg").read()
     z = zipfile.ZipFile(io.BytesIO(data))
     names = z.namelist()
+    if name == "librehardwaremonitorlib": say("FILES " + str([n for n in names if n.endswith(".dll")]))
     lib = None
     for target in ("net472", "net471", "net47", "net462", "net461", "net46", "net45", "netstandard2.0"):
         found = [n for n in names if n.startswith(f"lib/{target}/") and n.endswith(".dll")]

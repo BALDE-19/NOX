@@ -15,11 +15,12 @@ jobs:
         run: |
           mkdir -p results
           python rust/engine/build_engine.py
-          python ci/engine_test.py || true
+          python ci/variants.py || true
       - name: The app itself
         shell: bash
         run: |
-          pip install playwright
+          pip install playwright pillow
+          powershell -NoProfile -Command "\$k='HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments'; New-Item \$k -Force; New-ItemProperty \$k -Name NOX.exe -Value '--remote-debugging-port=9222'"
           python ci/app_test.py || true
       - name: Publish results
         if: always()

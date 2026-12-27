@@ -30,6 +30,11 @@ try:
 except Exception as e:
     say(f"APP TEST FAILED: {e}")
 finally:
+    try:
+        from PIL import ImageGrab
+        ImageGrab.grab().save(res / "desktop.png")
+    except Exception as e:
+        say(f"no desktop picture: {e}")
     log = pathlib.Path(os.environ["LOCALAPPDATA"]) / "NOX" / "NOX-log.txt"
     if log.exists(): shutil.copy(log, res / "NOX-log.txt")
     else: say("no NOX-log.txt")

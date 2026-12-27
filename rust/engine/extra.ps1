@@ -129,7 +129,7 @@ function Invoke-NoxAdvice {
     $laptop = [bool](Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue)
     $disk = try { "$((Get-Partition -DriveLetter $env:SystemDrive[0] | Get-Disk | Get-PhysicalDisk).MediaType)" } catch { "" }
     $volume = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$($env:SystemDrive)'"
-    $free = [int](100 * $volume.FreeSpace / [math]::Max(1, $volume.Size))
+    $free = if ($volume.Size) { [int](100 * [double]$volume.FreeSpace / [double]$volume.Size) } else { 100 }
     $startup = @(Get-NoxStartupItems | Where-Object Enabled).Count
     $suggested = if ($ram -le 8 -or $cpu.NumberOfLogicalProcessors -le 4 -or $disk -eq "HDD") { "weak" } elseif ($dedicated) { "gaming" } else { "strong" }
     $facts = @(

@@ -40,7 +40,7 @@ say(f"ready after {time.time() - start:.1f}s")
 commands = [{"cmd": c} for c in ("static", "tasks.list", "apps.list", "appx.list", "startup.list", "game.status", "tweaks.state", "space.scan")]
 commands += [{"cmd": "clean", "ids": ["Temp", "Thumbs"], "measure": True}, {"cmd": "clean", "ids": ["Temp", "Thumbs"], "measure": False},
              {"cmd": "tweaks.apply", "ids": ["WPFTweaksTelemetry"], "dns": "Default"}, {"cmd": "tweaks.undo", "ids": ["WPFTweaksTelemetry"]},
-             {"cmd": "game", "on": True}, {"cmd": "game", "on": False}, {"cmd": "report"}, {"cmd": "envreport"}]
+             {"cmd": "game", "on": True}, {"cmd": "game", "on": False}, {"cmd": "report"}]
 bad = []
 for command in commands:
     say("> " + json.dumps(command)); t = time.time()

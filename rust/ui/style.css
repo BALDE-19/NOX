@@ -43,3 +43,7 @@ body.still *, body.still *::before, body.still *::after { animation: none !impor
 
 /* each log line takes its own direction, so Arabic and English lines both read correctly */
 #log { unicode-bidi: plaintext; text-align: start; font-family: "Source Code Pro", "IBM Plex Sans Arabic", monospace; }
+
+input.switch { appearance: none; width: 2.5rem; height: 1.35rem; flex: none; border-radius: 999px; border: 1px solid #595959; background: #000 radial-gradient(circle at 0.65rem 50%, #8a8a8a 0.42rem, transparent 0.46rem); cursor: pointer; }
+input.switch:checked { background: #fff radial-gradient(circle at calc(100% - 0.65rem) 50%, #000 0.42rem, transparent 0.46rem); border-color: #fff; }
+input[type=checkbox]:disabled { opacity: 0.25; cursor: default; }

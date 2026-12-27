@@ -42,6 +42,17 @@ function Find-NoxFolders {
     $found = @()
     $location = Get-NoxFullPath "$($App.InstallLocation)"
     if ($location) { $found += $location }
+    else {
+        # guessed from the icon or uninstaller path, and only if the folder is named like the program
+        foreach ($text in "$($App.DisplayIcon)", "$($App.UninstallString)") {
+            if ($text -notmatch '^\s*"?([A-Za-z]:\\[^"]+?\.(exe|ico|cmd|bat))' -and $text -notmatch '^\s*"?(/[^"]+?\.(exe|ico|cmd|bat))') { continue }
+            $folder = Get-NoxFullPath (Split-Path $Matches[1] -Parent)
+            if (-not $folder) { continue }
+            $leaf = (Split-Path $folder -Leaf) -replace '[^\p{L}\p{Nd}]', ''
+            $like = @($names | ForEach-Object { $_ -replace '[^\p{L}\p{Nd}]', '' })
+            if ($leaf.Length -ge 4 -and @($like | Where-Object { $_.Length -ge 4 -and ($_ -like "*$leaf*" -or $leaf -like "*$_*") }).Count) { $found += $folder }
+        }
+    }
     foreach ($root in $Roots) {
         if (-not $root) { continue }
         foreach ($name in $names) {
@@ -60,7 +71,7 @@ function Find-NoxLeftovers {
     $otherFolders = @($Others | ForEach-Object { Get-NoxFullPath "$($_.InstallLocation)" } | Where-Object { $_ })
     $otherNames = @($Others | ForEach-Object { Get-NoxNames $_ })
     $names = @(Get-NoxNames $App | Where-Object { $otherNames -notcontains $_ })
-    $copy = [pscustomobject]@{ DisplayName = $(if ($names.Count) { $App.DisplayName } else { "" }); Publisher = $App.Publisher; InstallLocation = $App.InstallLocation }
+    $copy = [pscustomobject]@{ DisplayName = $(if ($names.Count) { $App.DisplayName } else { "" }); Publisher = $App.Publisher; InstallLocation = $App.InstallLocation; DisplayIcon = $App.DisplayIcon; UninstallString = $App.UninstallString }
     $rows = New-Object System.Collections.ArrayList
     $folders = @(Find-NoxFolders $copy $roots $protected $otherFolders $env:windir)
     foreach ($folder in $folders) { [void]$rows.Add(@{ kind = "folder"; path = $folder }) }
@@ -72,6 +83,15 @@ function Find-NoxLeftovers {
         foreach ($link in Get-ChildItem -LiteralPath $menu -Filter *.lnk -Recurse -File -ErrorAction SilentlyContinue) {
             $target = if ($shell) { try { $shell.CreateShortcut($link.FullName).TargetPath } catch { "" } } else { "" }
             if (($names -contains $link.BaseName) -or (& $inside $target)) { [void]$rows.Add(@{ kind = "shortcut"; path = $link.FullName }) }
+        }
+    }
+
+    # a start menu folder left empty, or named after the program
+    foreach ($menu in [Environment]::GetFolderPath("Programs"), [Environment]::GetFolderPath("CommonPrograms")) {
+        if (-not $menu) { continue }
+        foreach ($name in $names) {
+            $dir = Join-Path $menu $name
+            if (Test-Path -LiteralPath $dir -PathType Container) { [void]$rows.Add(@{ kind = "folder"; path = $dir }) }
         }
     }
 

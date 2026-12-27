@@ -18,6 +18,9 @@ threading.Thread(target=lambda: [lines.put(l) for l in iter(p.stdout.readline, b
 def send(text):
     p.stdin.write(text.encode() + b"\n"); p.stdin.flush()
 
+def wait_any(limit):
+    return wait(None, limit)
+
 def wait(kind, limit):
     end = time.time() + limit
     while time.time() < end:
@@ -30,7 +33,7 @@ def wait(kind, limit):
         m = json.loads(line[1:])
         say("  msg: " + json.dumps(m, ensure_ascii=False)[:600])
         if m["t"] == "ask": send(base64.b64encode(b'{"answer":"Yes"}').decode())
-        if m["t"] == kind: return m
+        if kind is None or m["t"] == kind: return m
     say(f"TIMEOUT waiting for {kind}"); return None
 
 start = time.time()
@@ -49,5 +52,47 @@ for command in commands:
     say(f"  took {time.time() - t:.1f}s")
     if not done or not done["ok"]: bad.append(command["cmd"])
     if not done: break
+
+# ---- the newer features, checked against the real system
+def fake(mode):
+    r = subprocess.run([exe, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(root / "ci" / "fake_app.ps1"), mode], capture_output=True, text=True)
+    say(r.stdout + r.stderr)
+
+def run(command, limit=240):
+    say("> " + json.dumps(command))
+    send(base64.b64encode(json.dumps({"lang": "ar", "manager": "Winget", **command}).encode()).decode())
+    seen = []
+    end = time.time() + limit
+    while time.time() < end:
+        m = wait_any(int(end - time.time()) + 1)
+        if not m: break
+        seen.append(m)
+        if m["t"] == "done":
+            if not m["ok"]: bad.append(command["cmd"])
+            return seen
+    bad.append(command["cmd"]); return seen
+
+def got(seen, kind):
+    return next((m for m in seen if m["t"] == kind), {})
+
+fake("make")
+apps = got(run({"cmd": "apps.list"}), "apps").get("rows", [])
+app_id = next((r["id"] for r in apps if r["name"] == "NoxTestApp"), None)
+say(f"APP LISTED: {bool(app_id)}")
+rows = got(run({"cmd": "apps.uninstall", "id": app_id}), "leftovers").get("rows", [])
+say("LEFTOVERS FOUND: " + json.dumps([(r["kind"], r["name"]) for r in rows]))
+run({"cmd": "apps.purge", "ids": [r["id"] for r in rows]})
+top = got(run({"cmd": "files.list"}), "files").get("rows", [])
+say("TOP: " + json.dumps([(r["name"], r["mb"], r["keep"]) for r in top]))
+victim = [r["id"] for r in top if r["name"] in ("NoxDeleteMe", "AppData")]
+run({"cmd": "files.delete", "ids": victim})
+fake("check")
+say("ADVICE: " + json.dumps(got(run({"cmd": "profile.scan"}), "advice"), ensure_ascii=False))
+for name in ("weak", "strong", "gaming"):
+    run({"cmd": "profile.apply", "name": name}, 600)
+    run({"cmd": "profile.undo"}, 600)
+preset = json.loads((root / "v2" / "config" / "preset.json").read_text(encoding="utf-8-sig"))
+run({"cmd": "tweaks.apply", "ids": preset["Standard"], "dns": "Default"}, 600)
+run({"cmd": "tweaks.undo", "ids": [i for i in preset["Standard"] if "DiskCleanup" not in i]}, 600)
 say(f"FAILED: {bad}")
 p.kill()

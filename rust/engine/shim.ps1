@@ -245,6 +245,12 @@ function Invoke-NoxCommand {
             )
             Send-Nox @{ t = "space"; rows = $rows }
         }
+        "files.list" { Invoke-NoxFileList $c }
+        "files.delete" { Invoke-NoxFileDelete $c }
+        "profile.apply" { Invoke-NoxProfileApply "$($c.name)" }
+        "profile.undo" { Invoke-NoxProfileUndo }
+        "profile.status" { Send-NoxProfile }
+        "profile.scan" { Invoke-NoxAdvice }
         "space.open" { if (Test-Path -LiteralPath $c.path) { Start-Process -FilePath "explorer.exe" -ArgumentList "/select,`"$($c.path)`"" } }
         "tweaks.state" {
             $toggles = @{}

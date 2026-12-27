@@ -3,7 +3,7 @@
 const D = window.NOX_DATA;               // configs, translations and icons, generated at build time
 const $ = (id) => document.getElementById(id);
 const S = { lang: D.lang === "en" ? "en" : "ar", page: "home", manager: "Winget", busy: false, live: {}, stat: null, defender: null,
-  sel: { apps: new Set(), tweaks: new Set(), appx: new Set(), features: new Set(), clean: new Set(["Temp", "Update", "Reports", "Thumbs", "Shader"]), tasks: new Set() },
+  sel: { apps: new Set(), tweaks: new Set(), appx: new Set(), features: new Set(), clean: new Set(["Temp", "Update", "Reports", "Thumbs", "Shader"]), tasks: new Set(), files: new Set() },
   cache: {}, filter: {}, log: [], junk: "", gameOn: false, iso: null, showIp: false };
 
 const T = (en, ar) => (S.lang === "en" ? en : ar);
@@ -67,7 +67,7 @@ window.addEventListener("unhandledrejection", (e) => post({ host: "error", text:
 
 window.nox = {
   on(worker, m) {
-    if (m.t === "err") { if (!/^(#< CLIXML|<Objs|engine boot)/.test(m.line)) say(m.line); return; }
+    if (m.t === "err") { return; }
     switch (m.t) {
       case "log": say(m.line); break;
       case "progress": if (worker === "j") progress(m.status, m.percent); break;
@@ -84,6 +84,9 @@ window.nox = {
       case "apps": S.cache.apps = m.rows; redraw("uninstall"); break;
       case "leftovers": S.sel.left = new Set(m.rows.map((r) => r.id)); S.left = m; go("uninstall"); break;
       case "purged": S.left = null; redraw("uninstall"); query("apps.list"); break;
+      case "files": S.cache.files = m; S.sel.files = new Set(); redraw("storage"); break;
+      case "advice": S.advice = m; redraw("profiles"); break;
+      case "profile": S.profile = m.active; redraw("profiles"); break;
       case "space": S.cache.space = m.rows; redraw("storage"); break;
       case "tweaks": S.cache.tweaks = m; redraw("tweaks"); break;
       case "appx": S.cache.appx = m.icons; redraw("appx"); break;
@@ -233,15 +236,19 @@ function pageRepair() {
 }
 function pageTweaks() {
   const state = S.cache.tweaks || { toggles: {}, combos: {} };
-  const categories = [...new Set(Object.values(D.tweaks).map((v) => v.category))].sort();
+  const order = ["Essential Tweaks", "Performance Plans", "Customize Preferences", "z__Advanced Tweaks - CAUTION"];
+  const all = [...new Set(Object.values(D.tweaks).map((v) => v.category))].sort((x, y) => order.indexOf(x) - order.indexOf(y));
+  const group = all.includes(S.group) ? S.group : all[0];
+
   const refresh = () => query("tweaks.state");
-  const make = () => categories.flatMap((category) => {
+  // a search looks through every group
+  const make = () => (S.filter.tweaks ? all : [group]).flatMap((category) => {
     const items = Object.entries(D.tweaks).filter(([id, v]) => v.category === category && id !== "WPFchangedns" && matches("tweaks", tr(v.Content) + " " + v.Content));
     if (!items.length) return [];
     return [el("h2", { class: "font-semibold mt-3" }, tr(category.replace("z__", ""))), grid("grid-cols-1 xl:grid-cols-2", items.map(([id, v]) => {
       const text = two(tr(v.Content), desc(v.Description));
       if (v.Type === "Toggle") {
-        const box = el("input", { type: "checkbox", "aria-label": tr(v.Content), onchange: (e) => job("toggle", { id, on: e.target.checked }, refresh) });
+        const box = el("input", { type: "checkbox", class: "switch", "aria-label": tr(v.Content), onchange: (e) => job("toggle", { id, on: e.target.checked }, refresh) });
         box.checked = !!state.toggles[id];
         return el("label", { class: "row cursor-pointer" }, text, box);
       }
@@ -267,6 +274,7 @@ function pageTweaks() {
     el("div", { class: "flex flex-wrap gap-2 mb-3" }, btn(T("Standard", "الأساسي"), preset("Standard")), btn(T("Minimal", "الخفيف"), preset("Minimal")), btn(T("Advanced", "المتقدم"), preset("Advanced")),
       btn(T("Clear", "مسح التحديد"), () => { S.sel.tweaks.clear(); redraw("tweaks"); }), btn(T("Detect applied", "اكشف المطبّق"), () => job("tweaks.detect")),
       btn(T("Save", "حفظ"), () => job("export", { ids: [...S.sel.tweaks] })), btn(T("Load", "تحميل"), () => job("import"))),
+    el("div", { class: "flex flex-wrap gap-2 mb-3" }, all.map((c) => btn(tr(c.replace("z__", "")), () => { S.group = c; redraw("tweaks"); }, c === group))),
     ...listPage("tweaks", make)];
 }
 function pageDrivers() {
@@ -337,11 +345,34 @@ function pageAppx() {
     ...listPage("appx", make)];
 }
 function pageStorage() {
-  const rows = S.cache.space;
-  return [head(T("Storage", "التخزين"), T("What takes the space in your user folder. NOX deletes nothing here.", "شو ماخذ المساحة بمجلدك. NOX ما بيحذف إشي من هون."),
-    btn(T("Scan", "افحص"), () => job("space.scan"), true, "hard_drive")),
-    el("div", { class: "flex flex-col gap-2" }, (rows || []).map((r) => el("div", { class: "row" }, icon(r.folder ? "folder" : "description"), two(r.name), el("span", { class: "text-sm", dir: "ltr" }, r.gb + " GB"),
-      btn(T("Open", "افتح"), () => query("space.open", { path: r.path })))))];
+  const f = S.cache.files;
+  const open = (extra) => { S.sel.files = new Set(); job("files.list", extra); };
+  const size = (mb) => (mb >= 1024 ? (mb / 1024).toFixed(2) + " GB" : mb + " MB");
+  return [head(T("Storage", "التخزين"), T("Biggest first. Deleted items go to the Recycle Bin.", "الأكبر أولاً. اللي بتمسحه بيروح لسلة المحذوفات."),
+    f && f.rows.length ? btn(T("Delete selected", "امسح المحدد"), () => job("files.delete", { ids: [...S.sel.files] }), false, "delete_sweep") : null,
+    btn(T("Scan", "افحص"), () => open({}), true, "hard_drive")),
+    f ? el("div", { class: "flex items-center gap-2 mb-2" }, f.top ? null : btn(T("Back", "رجوع"), () => open({ path: f.parent })), el("span", { class: "muted select-text", dir: "ltr" }, f.path)) : null,
+    el("div", { class: "flex flex-col gap-2" }, (f ? f.rows : []).map((r) => {
+      const box = el("input", { type: "checkbox", "aria-label": r.name, disabled: r.keep, onchange: (e) => { e.target.checked ? S.sel.files.add(r.id) : S.sel.files.delete(r.id); } });
+      box.checked = S.sel.files.has(r.id);
+      return el("div", { class: "row" }, box, icon(r.folder ? "folder" : "description"), two(r.name, r.keep ? T("Protected. Open it to delete what is inside.", "محمي. ادخل عليه وامسح من جوّا.") : ""),
+        el("span", { class: "text-sm", dir: "ltr" }, size(r.mb)), r.folder ? btn(T("Open", "ادخل"), () => open({ id: r.id })) : null);
+    }))];
+}
+const PROFILES = [
+  ["weak", "memory", "Weak PC", "جهاز ضعيف", "Lighter visuals, fewer background apps and services", "مؤثرات أخف، وبرامج وخدمات أقل بالخلفية"],
+  ["strong", "settings", "Strong PC", "جهاز قوي", "Keeps the looks; privacy, fewer services, high performance", "بيخلي الشكل؛ خصوصية وخدمات أقل وأداء عالي"],
+  ["gaming", "sports_esports", "Gaming", "ألعاب", "Game mode: high performance, no background recording, no mouse acceleration", "وضع الألعاب: أداء عالي، بدون تسجيل بالخلفية ولا تسارع ماوس"]];
+function pageProfiles() {
+  const a = S.advice, name = (id) => { const p = PROFILES.find((x) => x[0] === id); return p ? T(p[2], p[3]) : ""; };
+  return [head(T("Profiles", "البروفيلات"), S.profile ? T("Active: ", "المفعّل: ") + name(S.profile) : T("One ready setup for your kind of PC. A restore point is made first.", "إعداد جاهز حسب جهازك. بينعمل نقطة استعادة قبلها."),
+    S.profile ? btn(T("Undo profile", "ألغِ البروفايل"), () => job("profile.undo")) : null,
+    btn(T("Check my PC", "افحص جهازي"), () => job("profile.scan"), true, "radar")),
+    a ? el("div", { class: "card mb-3" }, el("p", { class: "font-bold mb-2" }, T("Best for this PC: ", "الأنسب لجهازك: ") + name(a.profile)),
+      a.facts.map((x) => el("p", { class: "muted", dir: "auto" }, x)), a.tips.map((x) => el("p", { class: "mt-1 text-sm" }, "• " + x)),
+      el("div", { class: "mt-3" }, btn(T("Apply it", "طبّقه"), () => job("profile.apply", { name: a.profile }), true))) : null,
+    grid("grid-cols-1 lg:grid-cols-3", PROFILES.map(([id, pic, en, ar, noteEn, noteAr]) =>
+      action(pic, T(en, ar) + (S.profile === id ? "  ✓" : ""), T(noteEn, noteAr), () => job("profile.apply", { name: id }))))];
 }
 function pageFeatures() {
   const toInstall = featureItems("Features").filter(([, v]) => v.Type !== "Button");
@@ -378,6 +409,7 @@ const PAGES = [
   ["cleanup", "cleaning_services", "Cleanup", "التنظيف", pageCleanup],
   ["repair", "build", "Repair & security", "الإصلاح والحماية", pageRepair],
   ["tweaks", "tune", "Tweaks", "التويكات", pageTweaks, () => query("tweaks.state")],
+  ["profiles", "radar", "Profiles", "البروفيلات", pageProfiles, () => query("profile.status")],
   ["drivers", "memory", "Drivers", "التعريفات", pageDrivers],
   ["game", "sports_esports", "Game mode", "وضع الألعاب", pageGame, () => { query("startup.list"); query("game.status"); }],
   ["tasks", "monitor_heart", "Task manager", "مدير المهام", pageTasks, () => query("tasks.list")],

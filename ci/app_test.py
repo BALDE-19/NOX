@@ -37,6 +37,12 @@ try:
         time.sleep(30)
         page.click('#page button:has-text("نظّف")'); time.sleep(30)
         page.screenshot(path=str(res / "scan.png"))
+        page.click('#nav button[data-page="profiles"]'); time.sleep(3)
+        page.click('#page button:has-text("افحص جهازي")'); time.sleep(20)
+        page.screenshot(path=str(res / "profiles.png"))
+        page.click('#nav button[data-page="storage"]'); time.sleep(1)
+        page.click('#page button:has-text("افحص")'); time.sleep(20)
+        page.screenshot(path=str(res / "storage.png"))
         page.click('#lang'); time.sleep(2); page.screenshot(path=str(res / "english.png"))
         say("log panel: " + page.inner_text("#log")[-3000:])
 except Exception as e:

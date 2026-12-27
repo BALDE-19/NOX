@@ -21,11 +21,11 @@ def send(text):
 def wait(kind, limit):
     end = time.time() + limit
     while time.time() < end:
-        try: line = lines.get(timeout=1).decode("utf-8", "replace").strip()
+        try: line = lines.get(timeout=1).decode("utf-8", "replace").rstrip("\r\n")
         except queue.Empty:
             if p.poll() is not None: say(f"ENGINE EXITED {p.returncode}"); return None
             continue
-        if not line: continue
+        if not line.strip(): continue
         if not line.startswith("\x1e"): say("  out: " + line[:400]); continue
         m = json.loads(line[1:])
         say("  msg: " + json.dumps(m, ensure_ascii=False)[:600])

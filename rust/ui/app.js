@@ -67,7 +67,7 @@ window.addEventListener("unhandledrejection", (e) => post({ host: "error", text:
 
 window.nox = {
   on(worker, m) {
-    if (m.t === "err") { if (!/^(#< CLIXML|<Objs)/.test(m.line)) say(m.line); return; }
+    if (m.t === "err") { if (!/^(#< CLIXML|<Objs|engine boot)/.test(m.line)) say(m.line); return; }
     switch (m.t) {
       case "log": say(m.line); break;
       case "progress": if (worker === "j") progress(m.status, m.percent); break;

@@ -50,7 +50,7 @@ try:
         page.screenshot(path=str(res / "games.png"))
         say("game page: " + repr(page.inner_text("#page")[:600]))
         page.click('#nav button[data-page="tasks"]'); time.sleep(10)
-        page.click('#page .row >> nth=1', button="right"); time.sleep(1)
+        page.click('#page label.row >> nth=0', button="right"); time.sleep(1)
         page.screenshot(path=str(res / "menu.png"))
         say("menu: " + repr(page.inner_text("#ctx")))
         page.keyboard.press("Escape")

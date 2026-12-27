@@ -42,7 +42,11 @@ function Get-NoxGameLibrary {
         @{ key = "epic:$($game.AppName)"; name = "$($game.DisplayName)"; source = "Epic"; folder = "$($game.InstallLocation)"; exe = $exe; start = "com.epicgames.launcher://apps/$($game.AppName)?action=launch&silent=true" }
     }
     foreach ($own in Get-NoxOwnGames) {
-        @{ key = "own:$($own.path)"; name = "$($own.name)"; source = ""; folder = (Split-Path "$($own.path)" -Parent); exe = "$($own.path)"; start = "$($own.path)" }
+        # a shortcut is followed to the program, so its icon and priority are the game's
+        $target = "$($own.path)"
+        if ($target -like "*.lnk") { try { $target = (New-Object -ComObject WScript.Shell).CreateShortcut($target).TargetPath } catch { $null = $_ } }
+        $exe = Get-NoxFullPath $target
+        @{ key = "own:$($own.path)"; name = "$($own.name)"; source = ""; folder = $(if ($exe) { Split-Path $exe -Parent } else { "" }); exe = $exe; start = "$($own.path)" }
     }
 }
 

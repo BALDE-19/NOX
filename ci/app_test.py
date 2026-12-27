@@ -25,6 +25,9 @@ try:
             page.click(f'#nav button[data-page="{name}"]'); time.sleep(12)
             page.screenshot(path=str(res / f"{name}.png"))
             say(f"{name}: {page.inner_text('#page')[:300]!r}")
+        page.click('#nav button[data-page="cleanup"]'); time.sleep(1)
+        page.click('#page button:has-text("افحص")'); time.sleep(30)
+        page.screenshot(path=str(res / "scan.png"))
         page.click('#lang'); time.sleep(2); page.screenshot(path=str(res / "english.png"))
         say("log panel: " + page.inner_text("#log")[-3000:])
 except Exception as e:

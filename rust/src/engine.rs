@@ -11,8 +11,7 @@ use tao::event_loop::EventLoopProxy;
 use crate::{win, UserEvent};
 
 const ENGINE: &str = include_str!("../engine/engine.ps1");
-// "-Command -" makes PowerShell itself read stdin. With the script on the command line, Windows
-// PowerShell also reads a redirected stdin for itself, and the two readers can wait on each other.
+// Checked on Windows PowerShell 5.1: the script goes on the command line. "-Command -" breaks ReadLine.
 const BOOT: &str = "[Console]::Error.WriteLine('engine boot, PowerShell ' + $PSVersionTable.PSVersion); $t=[Console]::In.ReadLine(); . ([scriptblock]::Create([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($t))))";
 pub const NO_WINDOW: u32 = 0x0800_0000;
 
@@ -54,7 +53,7 @@ impl Worker {
     fn start(&mut self) -> std::io::Result<()> {
         let powershell = win::env_path("SystemRoot").join(r"System32\WindowsPowerShell\v1.0\powershell.exe");
         let mut child = Command::new(powershell)
-            .args(["-NoLogo", "-NoProfile", "-OutputFormat", "Text", "-ExecutionPolicy", "Bypass", "-Command", "-"])
+            .args(["-NoLogo", "-NoProfile", "-OutputFormat", "Text", "-ExecutionPolicy", "Bypass", "-Command", BOOT])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -72,7 +71,7 @@ impl Worker {
         let mut stdin = child.stdin.take().expect("piped");
         let (sender, lines) = channel::<String>();
         std::thread::spawn(move || {
-            if writeln!(stdin, "{BOOT}").and_then(|_| writeln!(stdin, "{}", STANDARD.encode(ENGINE))).and_then(|_| stdin.flush()).is_err() {
+            if writeln!(stdin, "{}", STANDARD.encode(ENGINE)).and_then(|_| stdin.flush()).is_err() {
                 return;
             }
             for line in lines {

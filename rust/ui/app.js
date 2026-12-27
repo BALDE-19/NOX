@@ -406,7 +406,7 @@ function openLog(open) {
   $("log").classList.toggle("hidden", !open);
   $("logToggle").textContent = (open ? "▾ " : "▴ ") + T("Log", "السجل");
 }
-function chrome() {
+function paintShell() {
   document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === "ar" ? "rtl" : "ltr";
   $("tagline").textContent = T("PC care and tuning", "إدارة وتحسين النظام");
   $("lang").textContent = S.lang === "ar" ? "English" : "العربية";
@@ -423,13 +423,13 @@ function chrome() {
     const size = 1.2 + rnd() * 1.6;
     sky.append(el("span", { class: "star", style: `top:${rnd() * 96}%;left:${rnd() * 98}%;width:${size}px;height:${size}px;--dur:${3.5 + rnd() * 2.5}s;--delay:${rnd() * 3}s` }));
   }
-  $("lang").onclick = () => { S.lang = S.lang === "ar" ? "en" : "ar"; post({ host: "lang", value: S.lang }); chrome(); if (!S.busy) $("status").textContent = ""; redraw(S.page); };
+  $("lang").onclick = () => { S.lang = S.lang === "ar" ? "en" : "ar"; post({ host: "lang", value: S.lang }); paintShell(); if (!S.busy) $("status").textContent = ""; redraw(S.page); };
   $("logToggle").onclick = () => openLog($("log").classList.contains("hidden"));
   $("stop").onclick = () => modal("NOX", T("Stop the running job? A half-finished change may need to be run again.", "نوقف العملية؟ التغيير اللي ما خلص ممكن يلزمه إعادة."), true, (yes) => { if (yes) post({ host: "stop" }); });
   addEventListener("blur", () => window.nox.hidden(true));
   addEventListener("focus", () => window.nox.hidden(false));
   $("logFile").onclick = () => post({ host: "logfile" });
-  chrome(); go("home");
+  paintShell(); go("home");
   post({ host: "ready" });
   query("static"); query("game.status");
 })();

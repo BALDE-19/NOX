@@ -236,8 +236,9 @@ function pageRepair() {
 }
 function pageTweaks() {
   const state = S.cache.tweaks || { toggles: {}, combos: {} };
-  const order = ["Essential Tweaks", "Performance Plans", "Customize Preferences", "z__Advanced Tweaks - CAUTION"];
-  const all = [...new Set(Object.values(D.tweaks).map((v) => v.category))].sort((x, y) => order.indexOf(x) - order.indexOf(y));
+  // essentials first, the risky group last
+  const rank = (name) => ["Essential", "Customize", "Performance", "Advanced"].findIndex((word) => name.includes(word));
+  const all = [...new Set(Object.values(D.tweaks).map((v) => v.category))].sort((x, y) => rank(x) - rank(y));
   const group = all.includes(S.group) ? S.group : all[0];
 
   const refresh = () => query("tweaks.state");

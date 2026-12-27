@@ -149,5 +149,8 @@ say("TEMPS ENABLE: " + json.dumps(got(run({"cmd": "temps.enable"}, 600), "temps"
 say("TEMPS AGAIN: " + json.dumps(got(run({"cmd": "temps.read"}), "temps")))
 r = subprocess.run([exe, "-NoProfile", "-Command", "Get-ChildItem 'C:\\Program Files\\NOX\\sensors' | % Name; Get-CimInstance Win32_SystemDriver -Filter \"Name='PawnIO'\" | % State"], capture_output=True, text=True)
 say("SENSOR FILES: " + " ".join(r.stdout.split()) + r.stderr)
+say("DEFENDER: " + json.dumps(got(run({"cmd": "defender.status"}), "defender")))
+say("DEFENDER OFF/RESTART: " + json.dumps(got(run({"cmd": "defender.toggle", "on": False, "restart": True}), "defender")))
+say("DEFENDER ON: " + json.dumps(got(run({"cmd": "defender.toggle", "on": True}), "defender")))
 say(f"FAILED: {bad}")
 p.kill()

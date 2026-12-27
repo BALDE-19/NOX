@@ -158,6 +158,50 @@ function Invoke-NoxSecurity {
 }
 
 # ---------------------------------------------------------------- commands
+function Get-NoxDefenderState {
+    try {
+        $status = Get-MpComputerStatus -ErrorAction Stop
+        [pscustomobject]@{ Known = $true; On = [bool]$status.RealTimeProtectionEnabled; Tamper = [bool]$status.IsTamperProtected }
+    } catch { [pscustomobject]@{ Known = $false; On = $false; Tamper = $false } }
+}
+
+function Send-NoxDefender {
+    $state = Get-NoxDefenderState
+    Send-Nox @{ t = "defender"; known = $state.Known; on = $state.On; tamper = $state.Tamper }
+}
+
+# Turning protection off is something a lot of programs misuse. NOX only ever turns it back on
+# for the user, or turns it off for exactly one restart so a stuck install or scan can finish,
+# and it always restores it. Tamper Protection, when it is on, blocks this on purpose; Microsoft
+# designed it so that no program (this one included) can silently defeat it, so NOX cannot turn
+# it off and says so instead of trying to find a way around a user-safety feature.
+function Set-NoxDefenderState {
+    param([bool]$On, [switch]$OneRestart)
+    $state = Get-NoxDefenderState
+    if (-not $state.Known) { throw (Get-NoxText "Microsoft Defender is not available." "Microsoft Defender غير متوفر على الجهاز.") }
+    if (-not $On -and $state.Tamper) {
+        Add-NoxReport (Get-NoxText "Tamper Protection is on, so this cannot be switched off here. Turn off Tamper Protection first in Windows Security > Virus & threat protection > Manage settings, if you really need to." "Tamper Protection شغالة، فما فيني أطفيها من هون. لازم تطفيها إنت أول من Windows Security > الحماية من الفيروسات > إدارة الإعدادات، إذا بدك هيك فعلاً.")
+        Send-NoxDefender
+        return
+    }
+    if (-not $On) {
+        $ask = if ($OneRestart) { Get-NoxText "Turn protection off until the next restart, for one program that needs it? NOX turns it back on by itself after." "نطفي الحماية لحد أول إعادة تشغيل، لبرنامج واحد محتاج هيك؟ NOX بيرجعها شغالة لحاله بعدها." }
+               else { Get-NoxText "Turn off real-time protection? Your PC stays exposed until you turn it back on." "نطفي الحماية الفورية؟ جهازك بيضل مكشوف لحد ما ترجعها." }
+        if ((Show-WinUtilMessage -Button "YesNo" -Message $ask) -ne "Yes") { Send-NoxDefender; return }
+    }
+    try { Set-MpPreference -DisableRealtimeMonitoring (-not $On) -ErrorAction Stop }
+    catch { Add-NoxReport "$($_.Exception.Message)"; Send-NoxDefender; return }
+    if (-not $On -and $OneRestart) {
+        $task = "NOX-RestoreDefender"
+        $command = "-NoProfile -WindowStyle Hidden -Command `"Set-MpPreference -DisableRealtimeMonitoring `$false`""
+        Register-ScheduledTask -TaskName $task -Force -Action (New-ScheduledTaskAction -Execute "powershell.exe" -Argument $command) -Trigger (New-ScheduledTaskTrigger -AtLogOn) -Settings (New-ScheduledTaskSettingsSet -DeleteExpiredTaskAfter (New-TimeSpan -Minutes 5)) | Out-Null
+        Add-NoxReport (Get-NoxText "Off until the next restart. It turns back on by itself." "مطفية لحد أول إعادة تشغيل. رح ترجع تشتغل لحالها.")
+    } else {
+        Add-NoxReport $(if ($On) { Get-NoxText "Real-time protection is on." "الحماية الفورية شغالة." } else { Get-NoxText "Real-time protection is off." "الحماية الفورية مطفية." })
+    }
+    Send-NoxDefender
+}
+
 function Invoke-NoxCommand {
     param($c)
     $sync.lang = if ($c.lang -eq "en") { "en" } else { "ar" }
@@ -232,6 +276,8 @@ function Invoke-NoxCommand {
         "apps.open" { $entry = Get-NoxInstalledApps | Where-Object { $_.PSPath -eq $c.id } | Select-Object -First 1; if ($entry) { $where = Get-NoxFullPath "$($entry.InstallLocation)"; if (-not $where) { $where = Get-NoxAppIconPath $entry }; Show-NoxInFolder $where } }
         "temps.read" { Send-NoxTemperatures }
         "temps.enable" { Enable-NoxSensors }
+        "defender.status" { Send-NoxDefender }
+        "defender.toggle" { Set-NoxDefenderState -On ([bool]$c.on) -OneRestart:([bool]$c.restart) }
         "tasks.list" {
             $rows = @(Get-Process | Sort-Object WorkingSet64 -Descending | ForEach-Object { @{ id = $_.Id; name = $_.ProcessName; mb = [int]($_.WorkingSet64 / 1MB); protected = (Test-NoxProtectedProcess -Name $_.ProcessName -Id $_.Id); icon = (Get-NoxIconData $_.Path) } })
             Send-Nox @{ t = "tasks"; rows = $rows }

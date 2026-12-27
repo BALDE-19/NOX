@@ -89,6 +89,7 @@ window.nox = {
       case "profile": S.profile = m.active; redraw("profiles"); break;
       case "library": S.cache.library = m; redraw("game"); break;
       case "temps": tempsAsked = 0; S.temps = m; if (S.page === "home") { redraw("home"); } break;
+      case "defender": S.defender2 = m; S.defender = m.on; if (S.page === "repair") redraw("repair"); break;
       case "space": S.cache.space = m.rows; redraw("storage"); break;
       case "tweaks": S.cache.tweaks = m; redraw("tweaks"); break;
       case "appx": S.cache.appx = m; redraw("appx"); break;
@@ -250,10 +251,24 @@ function pageCleanup() {
     grid("grid-cols-1 lg:grid-cols-2", names.map(([id, en, ar]) => check(S.sel.clean, id, chip(picFor(en)), two(T(en, ar)))))];
 }
 function featureItems(category) { return Object.entries(D.feature).filter(([, v]) => v.category === category); }
+function defenderCard() {
+  const d = S.defender2;
+  if (!d) return el("p", { class: "muted mb-4" }, loading().textContent);
+  if (!d.known) return el("p", { class: "muted mb-4" }, T("Microsoft Defender is not on this PC.", "Microsoft Defender مش موجود على جهازك."));
+  const toggle = (on, restart) => job("defender.toggle", { on, restart }, () => query("defender.status"));
+  return el("div", { class: "card mb-4 flex flex-wrap items-center gap-3" },
+    chip(d.on ? "security" : "gpp_maybe"),
+    el("div", { class: "me-auto" }, el("p", { class: "font-semibold" }, T("Real-time protection", "الحماية الفورية"), "  ", d.on ? T("(on)", "(شغالة)") : T("(off)", "(مطفية)")),
+      el("p", { class: "muted" }, d.tamper ? T("Tamper Protection is on: turning it off from here is blocked.", "Tamper Protection شغالة: تطفيتها من هون محظور.") : T("Switch it off only for a program that needs it, and remember to turn it back on.", "طفّيها بس لبرنامج محتاج هيك، وما تنسى ترجعها.")),
+      el("p", { id: "defTag", class: "text-sm mt-1" }),
+    d.on ? [btn(T("Turn off until restart", "أطفي لحد إعادة التشغيل"), () => toggle(false, true)), btn(T("Turn off", "أطفي"), () => toggle(false, false))]
+      : btn(T("Turn on", "شغّل"), () => toggle(true, false), true));
+}
 function pageRepair() {
   const fixes = featureItems("Fixes").filter(([id]) => !["WPFPanelDISM", "WPFFixesNetwork", "WPFFixesUpdate"].includes(id));
   return [head(T("Repair and protection", "الإصلاح والحماية")),
     el("h2", { class: "font-semibold mb-2" }, T("Viruses (Microsoft Defender)", "الفيروسات (Microsoft Defender)")),
+    defenderCard(),
     grid("grid-cols-1 lg:grid-cols-3 mb-5",
       action("security", T("Quick scan and remove", "فحص سريع وحذف"), "", () => job("security", { mode: "quick" })),
       action("security", T("Full scan and remove", "فحص كامل وحذف"), T("Can take hours", "ممكن ياخذ ساعات"), () => job("security", { mode: "full" })),
@@ -511,7 +526,7 @@ function pageIso() {
 const PAGES = [
   ["home", "dashboard", "Dashboard", "لوحة التحكم", pageHome],
   ["cleanup", "cleaning_services", "Cleanup", "التنظيف", pageCleanup],
-  ["repair", "build", "Repair & security", "الإصلاح والحماية", pageRepair],
+  ["repair", "build", "Repair & security", "الإصلاح والحماية", pageRepair, () => query("defender.status")],
   ["tweaks", "tune", "Tweaks", "التويكات", pageTweaks, () => query("tweaks.state")],
   ["profiles", "radar", "Profiles", "البروفيلات", pageProfiles, () => query("profile.status")],
   ["drivers", "memory", "Drivers", "التعريفات", pageDrivers],

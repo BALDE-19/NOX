@@ -50,3 +50,11 @@ input[type=checkbox]:disabled { opacity: 0.25; cursor: default; }
 
 .chip { display: inline-flex; flex: none; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid #262626; background: #111; }
 .chip img { width: 1.75rem; height: 1.75rem; }
+
+#ctx { position: fixed; z-index: 60; min-width: 13rem; padding: 6px; border-radius: 12px; background: #111; border: 1px solid #444; box-shadow: 0 10px 40px #000, 0 0 18px #ffffff22; display: flex; flex-direction: column; }
+#ctx button { display: flex; align-items: center; gap: .6rem; padding: .5rem .7rem; border-radius: 8px; font-size: .85rem; text-align: start; color: #fff; }
+#ctx button:hover, #ctx button:focus-visible { background: #fff; color: #000; }
+.pill { border: 1px solid #333; border-radius: 999px; padding: .2rem .7rem; font-size: .75rem; color: #999; }
+.pill.on { border-color: #fff; color: #fff; }
+.chip.big { width: 4rem; height: 4rem; border-radius: 18px; }
+.chip.big img { width: 2.75rem; height: 2.75rem; }

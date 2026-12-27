@@ -3,7 +3,7 @@
 const D = window.NOX_DATA;               // configs, translations and icons, generated at build time
 const $ = (id) => document.getElementById(id);
 const S = { lang: D.lang === "en" ? "en" : "ar", page: "home", manager: "Winget", busy: false, live: {}, stat: null, defender: null,
-  sel: { apps: new Set(), tweaks: new Set(), appx: new Set(), features: new Set(), clean: new Set(["Temp", "Update", "Reports", "Thumbs", "Shader"]), tasks: new Set(), files: new Set() },
+  sel: { apps: new Set(), tweaks: new Set(), appx: new Set(), features: new Set(), clean: new Set(["Temp", "Update", "Reports", "Thumbs", "Shader"]), tasks: new Set(), files: new Set(), bg: new Set() },
   cache: {}, filter: {}, log: [], junk: "", gameOn: false, iso: null, showIp: false };
 
 const T = (en, ar) => (S.lang === "en" ? en : ar);
@@ -87,6 +87,7 @@ window.nox = {
       case "files": S.cache.files = m; S.sel.files = new Set(); redraw("storage"); break;
       case "advice": S.advice = m; redraw("profiles"); break;
       case "profile": S.profile = m.active; redraw("profiles"); break;
+      case "library": S.cache.library = m; redraw("game"); break;
       case "space": S.cache.space = m.rows; redraw("storage"); break;
       case "tweaks": S.cache.tweaks = m; redraw("tweaks"); break;
       case "appx": S.cache.appx = m; redraw("appx"); break;
@@ -293,25 +294,77 @@ function pageDrivers() {
       action("memory", T("Install drivers", "ثبّت التعريفات"), T("Makes a restore point first", "بيعمل نقطة استعادة أول"), () => { openLog(true); job("drivers", { install: true }); }),
       action("description", T("Export system report", "صدّر تقرير النظام"), "JSON", () => job("envreport")))];
 }
+// ------------------------------------------------------------------ right-click menu
+function closeMenu() { const m = $("ctx"); if (m) m.remove(); }
+function withMenu(node, items) {
+  node.addEventListener("contextmenu", (e) => {
+    e.preventDefault(); e.stopPropagation(); closeMenu();
+    const box = el("div", { id: "ctx", role: "menu" }, items.map(([label, name, run]) => el("button", { type: "button", role: "menuitem", onclick: () => { closeMenu(); run(); } }, icon(name), label)));
+    document.body.append(box);
+    box.style.left = Math.max(8, Math.min(e.clientX, innerWidth - box.offsetWidth - 8)) + "px";
+    box.style.top = Math.max(8, Math.min(e.clientY, innerHeight - box.offsetHeight - 8)) + "px";
+  });
+  return node;
+}
+addEventListener("contextmenu", (e) => { e.preventDefault(); closeMenu(); });
+addEventListener("click", (e) => { if (!e.target.closest("#ctx")) closeMenu(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+addEventListener("scroll", closeMenu, true);
+addEventListener("blur", closeMenu);
+
 function pageGame() {
-  const rows = S.cache.startup;
-  const reload = () => { query("startup.list"); query("game.status"); };
-  return [head(T("Game mode", "وضع الألعاب"), T("High performance, no background recording, no mouse acceleration. NOX stops its own animations too.", "أداء عالي، بدون تسجيل بالخلفية، بدون تسارع ماوس. وNOX كمان بيوقف حركاته."),
+  const lib = S.cache.library, rows = S.cache.startup, tab = S.gameTab || "games";
+  const reload = () => { query("startup.list"); query("game.status"); job("game.library"); };
+  const refresh = () => job("game.library");
+  const tabButton = (value, label) => btn(label, () => { S.gameTab = value; redraw("game"); }, tab === value);
+  const hero = el("div", { class: "card mb-3" }, el("div", { class: "flex flex-wrap items-center gap-3" },
+    chip("sports_esports"),
+    el("div", { class: "me-auto" }, el("p", { class: "text-xl font-bold" }, S.gameOn ? T("Game mode is ON", "وضع الألعاب شغال") : T("Game mode is off", "وضع الألعاب مطفي")),
+      el("p", { class: "muted" }, T("Press Play on a game and NOX does the rest.", "اكبس العب على أي لعبة و NOX بيعمل الباقي."))),
     S.gameOn ? btn(T("Turn off (restore)", "أطفي (رجّع إعداداتي)"), () => job("game", { on: false }, reload)) : btn(T("Turn on", "شغّل"), () => job("game", { on: true }, reload), true, "sports_esports")),
-    el("h2", { class: "font-semibold mb-2" }, T("Startup programs", "برامج بدء التشغيل")),
-    ...(rows ? listPage("startup", () => rows.filter((r) => matches("startup", r.name)).map((r) => {
-      const box = el("input", { type: "checkbox", "aria-label": r.name, onchange: (e) => job("startup.set", { id: r.id, on: e.target.checked }, reload) });
+    lib ? el("div", { class: "flex flex-wrap gap-2 mt-3" }, lib.checks.map((c) => el("span", { class: "pill" + (c.on ? " on" : "") }, (c.on ? "✓ " : "○ ") + c.name))) : null);
+  const tabs = el("div", { class: "flex flex-wrap gap-2 mb-3" }, tabButton("games", T("My games", "ألعابي")), tabButton("apps", T("Background programs", "برامج الخلفية")), tabButton("startup", T("Startup", "بدء التشغيل")),
+    el("span", { class: "me-auto" }),
+    tab === "games" ? [btn(T("Add a game", "أضف لعبة"), () => job("game.add"), false, "videogame_asset"), btn(T("Refresh", "تحديث"), refresh, false, "refresh")] : null,
+    tab === "apps" ? [btn(T("Select all", "حدد الكل"), () => { S.sel.bg = new Set((lib ? lib.apps : []).map((a) => a.id)); redraw("game"); }),
+      btn(T("Close selected", "سكّر المحدد"), () => job("game.close", { ids: [...S.sel.bg] }, () => S.sel.bg.clear()), true, "close")] : null);
+  let body;
+  if (tab === "startup") {
+    body = rows ? listPage("startup", () => rows.filter((r) => matches("startup", r.name)).map((r) => {
+      const box = el("input", { type: "checkbox", class: "switch", "aria-label": r.name, onchange: (e) => job("startup.set", { id: r.id, on: e.target.checked }, reload) });
       box.checked = r.on;
-      return el("label", { class: "row cursor-pointer" }, picture(r.icon), two(r.name, r.on ? T("On", "شغال") : T("Off", "موقوف")), box);
-    })) : [loading()])];
+      return withMenu(el("label", { class: "row cursor-pointer" }, picture(r.icon), two(r.name, r.on ? T("On", "شغال") : T("Off", "موقوف")), box), [
+        [r.on ? T("Disable", "عطّل") : T("Enable", "فعّل"), "settings", () => job("startup.set", { id: r.id, on: !r.on }, reload)],
+        [T("Open file location", "افتح مكان الملف"), "folder", () => query("startup.open", { id: r.id })],
+        [T("Remove from startup", "احذف من بدء التشغيل"), "delete_sweep", () => job("startup.remove", { id: r.id }, reload)]]);
+    })) : [loading()];
+  } else if (!lib) body = [loading()];
+  else if (tab === "apps") {
+    body = [grid("grid-cols-2 xl:grid-cols-3", lib.apps.map((a) => check(S.sel.bg, a.id, el("span", { class: "chip" }, picture(a.icon)), two(a.name, ltr(a.mb + " MB")))))];
+  } else {
+    body = [lib.games.length ? grid("grid-cols-2 lg:grid-cols-3 xl:grid-cols-4", lib.games.map((g) => {
+      const play = () => job("game.play", { id: g.id }, reload);
+      const menu = [[T("Play", "العب"), "sports_esports", play], [T("Open file location", "افتح مكان الملف"), "folder", () => job("game.open", { id: g.id })]];
+      if (g.id.startsWith("own:")) menu.push([T("Remove from the list", "شيلها من القائمة"), "close", () => job("game.forget", { id: g.id })]);
+      return withMenu(el("div", { class: "card flex flex-col items-center gap-2 text-center" },
+        el("span", { class: "chip big" }, g.icon ? picture(g.icon) : icon("stadia_controller")),
+        el("p", { class: "font-semibold text-sm break-words", dir: "auto" }, g.name), el("p", { class: "muted" }, g.source || T("Added by you", "إنت ضفتها")),
+        btn(T("Play", "العب"), play, true)), menu);
+    })) : el("p", { class: "muted p-4" }, T("No Steam or Epic games found. Press \"Add a game\" and pick its file.", "ما لقينا ألعاب Steam أو Epic. اكبس \"أضف لعبة\" واختار ملفها."))];
+  }
+  return [head(T("Game mode", "وضع الألعاب"), ""), hero, tabs, ...body];
 }
 function pageTasks() {
   const rows = S.cache.tasks;
-  return [head(T("Task manager", "مدير المهام"), "", btn(T("Refresh", "تحديث"), () => query("tasks.list"), false, "refresh"),
-    btn(T("End selected", "إنهاء المحدد"), () => job("tasks.kill", { ids: [...S.sel.tasks] }, () => { S.sel.tasks.clear(); query("tasks.list"); }), true)),
+  const again = () => { S.sel.tasks.clear(); query("tasks.list"); };
+  return [head(T("Task manager", "مدير المهام"), T("Right-click a program for more.", "اكبس يمين على أي برنامج لخيارات أكتر."), btn(T("Refresh", "تحديث"), () => query("tasks.list"), false, "refresh"),
+    btn(T("End selected", "إنهاء المحدد"), () => job("tasks.kill", { ids: [...S.sel.tasks] }, again), true)),
     ...(rows ? listPage("tasks", () => rows.filter((r) => matches("tasks", r.name)).map((r) => {
       const content = [picture(r.icon), two(r.name, "PID " + r.id), el("span", { class: "text-sm", dir: "ltr" }, r.mb + " MB")];
-      return r.protected ? el("div", { class: "row opacity-60" }, el("span", { class: "w-4" }), content) : check(S.sel.tasks, r.id, content);
+      const act = (action) => () => job("proc.act", { id: r.id, action }, again);
+      const node = r.protected ? el("div", { class: "row opacity-60" }, el("span", { class: "w-4" }), content) : check(S.sel.tasks, r.id, content);
+      return withMenu(node, [...(r.protected ? [] : [[T("End task", "إنهاء"), "cancel", act("end")], [T("Close window", "سكّر"), "close", act("close")]]),
+        [T("Open file location", "افتح مكان الملف"), "folder", act("open")], ...(r.protected ? [] : [[T("Delete the program", "احذف البرنامج"), "delete_sweep", act("delete")]])]);
     })) : [loading()])];
 }
 function pageInstall() {
@@ -342,7 +395,8 @@ function pageUninstall() {
   const rows = S.cache.apps;
   return [head(T("Uninstall programs", "إزالة البرامج"), "", btn(T("Refresh", "تحديث"), () => query("apps.list"), false, "refresh"), btn(T("Built-in Windows apps", "تطبيقات ويندوز المدمجة"), () => go("appx"))),
     ...(rows ? listPage("apps", () => rows.filter((r) => matches("apps", r.name)).map((r) =>
-      el("div", { class: "row" }, picture(r.icon), two(r.name, [r.version, r.mb ? r.mb + " MB" : ""].filter(Boolean).join("  •  ")), btn(T("Remove completely", "احذف من الجذور"), () => job("apps.uninstall", { id: r.id }))))) : [loading()])];
+      withMenu(el("div", { class: "row" }, picture(r.icon), two(r.name, [r.version, r.mb ? r.mb + " MB" : ""].filter(Boolean).join("  •  ")), btn(T("Remove completely", "احذف من الجذور"), () => job("apps.uninstall", { id: r.id }))), [
+        [T("Remove completely", "احذف من الجذور"), "delete_sweep", () => job("apps.uninstall", { id: r.id })], [T("Open file location", "افتح مكان الملف"), "folder", () => query("apps.open", { id: r.id })]]))) : [loading()])];
 }
 function pageAppx() {
   const data = S.cache.appx;
@@ -377,8 +431,9 @@ function pageStorage() {
     el("div", { class: "flex flex-col gap-2" }, (f ? f.rows : []).map((r) => {
       const box = el("input", { type: "checkbox", "aria-label": r.name, disabled: r.keep, onchange: (e) => { e.target.checked ? S.sel.files.add(r.id) : S.sel.files.delete(r.id); } });
       box.checked = S.sel.files.has(r.id);
-      return el("div", { class: "row" }, box, icon(r.folder ? "folder" : "description"), two(r.name, r.keep ? T("Protected. Open it to delete what is inside.", "محمي. ادخل عليه وامسح من جوّا.") : ""),
-        el("span", { class: "text-sm", dir: "ltr" }, size(r.mb)), r.folder ? btn(T("Open", "ادخل"), () => open({ id: r.id })) : null);
+      const menu = [...(r.folder ? [[T("Open", "ادخل"), "folder_open", () => open({ id: r.id })]] : []), ...(r.keep ? [] : [[T("Delete", "امسح"), "delete_sweep", () => job("files.delete", { ids: [r.id] })]])];
+      return withMenu(el("div", { class: "row" }, box, icon(r.folder ? "folder" : "description"), two(r.name, r.keep ? T("Protected. Open it to delete what is inside.", "محمي. ادخل عليه وامسح من جوّا.") : ""),
+        el("span", { class: "text-sm", dir: "ltr" }, size(r.mb)), r.folder ? btn(T("Open", "ادخل"), () => open({ id: r.id })) : null), menu);
     }))];
 }
 const PROFILES = [
@@ -433,7 +488,7 @@ const PAGES = [
   ["tweaks", "tune", "Tweaks", "التويكات", pageTweaks, () => query("tweaks.state")],
   ["profiles", "radar", "Profiles", "البروفيلات", pageProfiles, () => query("profile.status")],
   ["drivers", "memory", "Drivers", "التعريفات", pageDrivers],
-  ["game", "sports_esports", "Game mode", "وضع الألعاب", pageGame, () => { query("startup.list"); query("game.status"); }],
+  ["game", "sports_esports", "Game mode", "وضع الألعاب", pageGame, () => { query("startup.list"); query("game.status"); if (!S.busy) job("game.library"); }],
   ["tasks", "monitor_heart", "Task manager", "مدير المهام", pageTasks, () => query("tasks.list")],
   ["install", "install_desktop", "Install", "تثبيت البرامج", pageInstall],
   ["uninstall", "delete_sweep", "Uninstall", "إزالة البرامج", pageUninstall, () => query("apps.list")],

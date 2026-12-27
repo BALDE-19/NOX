@@ -94,5 +94,54 @@ for name in ("weak", "strong", "gaming"):
 preset = json.loads((root / "v2" / "config" / "preset.json").read_text(encoding="utf-8-sig"))
 run({"cmd": "tweaks.apply", "ids": preset["Standard"], "dns": "Default"}, 600)
 run({"cmd": "tweaks.undo", "ids": [i for i in preset["Standard"] if "DiskCleanup" not in i]}, 600)
+# ---- games and right-click actions
+def ps(script):
+    r = subprocess.run([exe, "-NoProfile", "-Command", script], capture_output=True, text=True)
+    say(r.stdout + r.stderr); return r.stdout
+ps(r"""
+$s="C:\FakeSteam"; New-Item -ItemType Directory "$s\steamapps\common\Fake Shooter" -Force | Out-Null
+Copy-Item $env:windir\System32\notepad.exe "$s\steamapps\common\Fake Shooter\shooter.exe"
+Set-Content "$s\steamapps\appmanifest_10.acf" '"AppState" { "appid" "10" "name" "Fake Shooter" "installdir" "Fake Shooter" }'
+New-Item HKCU:\Software\Valve\Steam -Force | Out-Null; New-ItemProperty HKCU:\Software\Valve\Steam -Name SteamPath -Value "c:/fakesteam" -Force | Out-Null
+$e="$env:ProgramData\Epic\EpicGamesLauncher\Data\Manifests"; New-Item -ItemType Directory $e, C:\FakeEpic -Force | Out-Null
+Copy-Item $env:windir\System32\notepad.exe C:\FakeEpic\quest.exe
+@{DisplayName="Fake Quest";AppName="q";InstallLocation="C:\FakeEpic";LaunchExecutable="quest.exe"} | ConvertTo-Json | Set-Content "$e\q.item"
+New-Item -ItemType Directory C:\OwnGame -Force | Out-Null; Copy-Item $env:windir\System32\PING.EXE C:\OwnGame\mygame.exe
+New-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -Name NoxStartTest -Value '"C:\OwnGame\mygame.exe"' -Force | Out-Null
+""")
+run({"cmd": "game.add", "path": r"C:\OwnGame\mygame.exe"})
+lib = got(run({"cmd": "game.library"}), "library")
+say("GAMES: " + json.dumps([(g["name"], g["source"], bool(g["icon"])) for g in lib.get("games", [])]))
+say("CHECKS: " + json.dumps([(c["name"], c["on"]) for c in lib.get("checks", [])], ensure_ascii=False))
+say("BACKGROUND: " + json.dumps([a["name"] for a in lib.get("apps", [])]))
+own = next((g["id"] for g in lib.get("games", []) if g["name"] == "mygame"), None)
+# a long running process stands in for a program to close
+subprocess.Popen([r"C:\OwnGame\mygame.exe", "-n", "300", "127.0.0.1"], stdout=subprocess.DEVNULL)
+time.sleep(2)
+tasks = got(run({"cmd": "tasks.list"}), "tasks").get("rows", [])
+pid = next((r["id"] for r in tasks if r["name"] == "mygame"), None)
+run({"cmd": "proc.act", "id": pid, "action": "end"})
+ps("'PROCESS GONE: ' + (-not (Get-Process mygame -ErrorAction SilentlyContinue))")
+subprocess.Popen([r"C:\OwnGame\mygame.exe", "-n", "300", "127.0.0.1"], stdout=subprocess.DEVNULL)
+time.sleep(2)
+tasks = got(run({"cmd": "tasks.list"}), "tasks").get("rows", [])
+pid = next((r["id"] for r in tasks if r["name"] == "mygame"), None)
+run({"cmd": "proc.act", "id": pid, "action": "delete"})
+ps("'FILE GONE: ' + (-not (Test-Path C:\\OwnGame\\mygame.exe))")
+starts = got(run({"cmd": "startup.list"}), "startup").get("rows", [])
+sid = next((r["id"] for r in starts if r["name"] == "NoxStartTest"), None)
+run({"cmd": "startup.remove", "id": sid})
+ps("'STARTUP GONE: ' + (-not (Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run).PSObject.Properties['NoxStartTest'])")
+quest = next((g["id"] for g in lib.get("games", []) if g["name"] == "Fake Shooter"), None)
+ps("Copy-Item $env:windir\\System32\\notepad.exe C:\\FakeEpic\\quest.exe -Force")
+epic = next((g["id"] for g in lib.get("games", []) if g["name"] == "Fake Quest"), None)
+lib = got(run({"cmd": "game.library"}), "library")
+run({"cmd": "game.add", "path": r"C:\FakeEpic\quest.exe"})
+lib = got(run({"cmd": "game.library"}), "library")
+mine = next((g["id"] for g in lib.get("games", []) if g["name"] == "quest"), None)
+run({"cmd": "game.play", "id": mine})
+ps("'GAME RUNNING, PRIORITY: ' + (Get-Process quest -ErrorAction SilentlyContinue | Select-Object -First 1).PriorityClass")
+ps("Stop-Process -Name quest -Force -ErrorAction SilentlyContinue")
+run({"cmd": "game", "on": False})
 say(f"FAILED: {bad}")
 p.kill()

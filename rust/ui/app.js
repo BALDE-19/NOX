@@ -1,0 +1,435 @@
+"use strict";
+// Everything that comes from the computer (names, paths, messages) is inserted with textContent only.
+const D = window.NOX_DATA;               // configs, translations and icons, generated at build time
+const $ = (id) => document.getElementById(id);
+const S = { lang: D.lang === "en" ? "en" : "ar", page: "home", manager: "Winget", busy: false, live: {}, stat: null, defender: null,
+  sel: { apps: new Set(), tweaks: new Set(), appx: new Set(), features: new Set(), clean: new Set(["Temp", "Update", "Reports", "Thumbs", "Shader"]), tasks: new Set() },
+  cache: {}, filter: {}, log: [], junk: "", gameOn: false, iso: null, showIp: false };
+
+const T = (en, ar) => (S.lang === "en" ? en : ar);
+const tr = (text) => (S.lang === "en" ? text : D.ar[text] || text);
+const desc = (text) => { const lines = String(text || "").split("\n"); return S.lang === "ar" ? lines[0] : lines.slice(1).join(" ") || lines[0]; };
+
+function el(tag, attrs, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (v === true) node.setAttribute(k, "");
+    else if (v !== false && v != null) node.setAttribute(k, v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) node.append(kid);
+  return node;
+}
+function icon(name) {
+  const box = el("span", { class: "inline-flex" });
+  box.innerHTML = D.icons[name] || D.icons.apps;   // bundled SVG only
+  box.firstChild.classList.add("ico");
+  return box;
+}
+const post = (message) => window.ipc && window.ipc.postMessage(JSON.stringify(message));
+
+// ------------------------------------------------------------------ engine
+// "j" runs the changes one at a time, "q" only reads so lists stay quick while a job runs
+const query = (cmd, extra) => post({ worker: "q", payload: { cmd, lang: S.lang, manager: S.manager, ...extra } });
+function job(cmd, extra, after) {
+  if (S.busy) { redraw(S.page); say(T("Wait for the current job to finish, or press Stop.", "استنى العملية الحالية تخلص، أو اكبس إيقاف.")); return; }
+  S.busy = true; S.after = after || null;
+  progress(T("Starting...", "جاري البدء..."), -1);
+  post({ worker: "j", payload: { cmd, lang: S.lang, manager: S.manager, ...extra } });
+}
+function progress(text, percent) {
+  if (text) $("status").textContent = text;
+  const bar = $("bar");
+  bar.classList.toggle("indeterminate", percent < 0);
+  if (percent >= 0) bar.style.width = percent + "%";
+  $("stop").classList.toggle("hidden", !S.busy);
+}
+function say(line) {
+  S.log.push(line); if (S.log.length > 600) S.log.shift();
+  $("log").textContent = S.log.join("\n"); $("log").scrollTop = $("log").scrollHeight;
+  $("status").textContent = line;
+}
+function modal(title, text, ask, answer) {
+  $("modalTitle").textContent = title; $("modalText").textContent = text;
+  $("modalNo").classList.toggle("hidden", !ask);
+  $("modalNo").textContent = T("Cancel", "إلغاء");
+  $("modalYes").textContent = ask ? T("Yes, continue", "آه، كمّل") : T("OK", "تمام");
+  const close = (yes) => { $("modal").classList.replace("flex", "hidden"); if (answer) answer(yes); };
+  $("modalYes").onclick = () => close(true); $("modalNo").onclick = () => close(false);
+  $("modal").classList.replace("hidden", "flex");
+  (ask ? $("modalNo") : $("modalYes")).focus();
+}
+
+// interface mistakes also reach the log file
+window.addEventListener("error", (e) => post({ host: "error", text: `${e.message} (${e.lineno}:${e.colno})` }));
+window.addEventListener("unhandledrejection", (e) => post({ host: "error", text: String(e.reason) }));
+
+window.nox = {
+  on(worker, m) {
+    if (m.t === "err") { if (!/^(#< CLIXML|<Objs)/.test(m.line)) say(m.line); return; }
+    switch (m.t) {
+      case "log": say(m.line); break;
+      case "progress": if (worker === "j") progress(m.status, m.percent); break;
+      case "ask": modal(m.title, m.message, true, (yes) => post({ worker, payload: { answer: yes ? "Yes" : "No" } })); break;
+      case "msg": modal(m.title, m.message, false); break;
+      case "done":
+        if (worker !== "j") break;
+        S.busy = false; progress(m.ok ? T("Done.", "خلص.") : T("Finished with errors, open the log.", "خلص مع أخطاء، افتح السجل."), 100);
+        if (S.after) S.after(); S.after = null; break;
+      case "static": S.stat = m.data; S.defender = m.defender; redraw("home"); break;
+      case "game": S.gameOn = m.on; document.body.classList.toggle("still", m.on); redraw("game"); break;
+      case "startup": S.cache.startup = m.rows; redraw("game"); break;
+      case "tasks": S.cache.tasks = m.rows; redraw("tasks"); break;
+      case "apps": S.cache.apps = m.rows; redraw("uninstall"); break;
+      case "leftovers": S.sel.left = new Set(m.rows.map((r) => r.id)); S.left = m; go("uninstall"); break;
+      case "purged": S.left = null; redraw("uninstall"); query("apps.list"); break;
+      case "space": S.cache.space = m.rows; redraw("storage"); break;
+      case "tweaks": S.cache.tweaks = m; redraw("tweaks"); break;
+      case "appx": S.cache.appx = m.icons; redraw("appx"); break;
+      case "selected": S.sel[m.group] = new Set(m.ids); redraw(m.group === "apps" ? "install" : "tweaks"); break;
+      case "imported":
+        for (const group of ["apps", "tweaks", "appx"]) {
+          const known = group === "apps" ? D.applications : group === "tweaks" ? D.tweaks : D.appx;
+          S.sel[group] = new Set(m.ids.filter((id) => known[id]));
+        }
+        redraw(S.page); break;
+      case "iso": S.iso = m; redraw("iso"); break;
+    }
+  },
+  live(data) { S.live = data; if (S.page === "home") liveUpdate(); },
+  silent() { say(T("The engine is not answering. Press \"Log file\" and send it.", "المحرك ما عم يرد. اكبس \"ملف السجل\" وابعته.")); openLog(true); },
+  died(worker) { if (worker === "q") say(T("The engine stopped while reading. Press \"Log file\".", "المحرك وقف وهو بيقرأ. اكبس \"ملف السجل\".")); if (worker === "j") { S.busy = false; progress(T("The engine stopped. It restarts with the next action.", "المحرك وقف. بيرجع يشتغل مع أول عملية."), 0); } },
+  hidden(on) { document.body.classList.toggle("still", on || S.gameOn); }
+};
+
+// ------------------------------------------------------------------ building blocks
+const head = (title, note, ...actions) => el("div", { class: "flex flex-wrap items-center gap-3 mb-4" },
+  el("div", { class: "me-auto" }, el("h1", { class: "text-2xl font-bold" }, title), note ? el("p", { class: "muted mt-1" }, note) : null), actions);
+const btn = (label, onclick, main, name) => el("button", { type: "button", class: main ? "btn-main !py-2" : "btn", onclick }, name ? icon(name) : null, label);
+const grid = (cols, ...kids) => el("div", { class: "grid gap-3 " + cols }, kids);
+const action = (name, title, note, run) => el("button", { type: "button", class: "card text-start flex items-start gap-3", onclick: run },
+  icon(name), el("span", {}, el("span", { class: "block font-semibold text-sm" }, title), note ? el("span", { class: "block muted mt-1" }, note) : null));
+function check(set, id, ...content) {
+  const box = el("input", { type: "checkbox", onchange: (e) => { e.target.checked ? set.add(id) : set.delete(id); e.target.closest("label").classList.toggle("sel", e.target.checked); } });
+  box.checked = set.has(id);
+  return el("label", { class: "row cursor-pointer" + (set.has(id) ? " sel" : "") }, box, content);
+}
+const two = (title, note) => el("span", { class: "min-w-0 me-auto" }, el("span", { class: "block text-sm font-semibold truncate", dir: "auto" }, title), note ? el("span", { class: "block muted", dir: "auto" }, note) : null);
+const picture = (src, name) => (src ? el("img", { class: "pic", src, alt: "", loading: "lazy" }) : icon(name || "apps"));
+function search(key, redrawList) {
+  const input = el("input", { type: "text", class: "w-full mb-3", placeholder: T("Search...", "بحث..."), "aria-label": T("Search", "بحث") });
+  input.value = S.filter[key] || "";
+  let wait;
+  input.addEventListener("input", () => { S.filter[key] = input.value; clearTimeout(wait); wait = setTimeout(redrawList, 180); });
+  return input;
+}
+const matches = (key, text) => !S.filter[key] || String(text).toLowerCase().includes(S.filter[key].toLowerCase());
+const loading = () => el("p", { class: "muted p-4" }, T("Reading from your PC...", "جاري القراءة من جهازك..."));
+function listPage(key, make) {
+  const box = el("div", { class: "flex flex-col gap-2" });
+  const fill = () => box.replaceChildren(...make());
+  fill();
+  return [search(key, fill), box];
+}
+
+// ------------------------------------------------------------------ dashboard
+const ltr = (text) => "\u2066" + text + "\u2069";   // keeps numbers and units in order inside Arabic
+const gb = (bytes) => ltr((bytes / 1073741824).toFixed(1) + " GB");
+const rate = (b) => ltr(b >= 1048576 ? (b / 1048576).toFixed(1) + " MB/s" : Math.round((b || 0) / 1024) + " KB/s");
+function ring(id, size) {
+  const box = el("div", { class: "relative flex items-center justify-center shrink-0", style: `width:${size}px;height:${size}px` });
+  box.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" fill="none" stroke="#262626" stroke-width="4.5"/><circle id="${id}Ring" class="ring" cx="36" cy="36" r="30" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"/></svg>`;
+  box.append(el("span", { id: id + "Pct", class: "absolute text-sm font-semibold", dir: "ltr" }, "-"));
+  return box;
+}
+function setRing(id, pct) {
+  if (!$(id + "Ring")) return;
+  const known = pct != null && !Number.isNaN(pct);
+  $(id + "Ring").setAttribute("stroke-dashoffset", known ? 188.5 * (1 - Math.min(100, pct) / 100) : 188.5);
+  $(id + "Pct").textContent = known ? Math.round(pct) + "%" : "-";
+}
+const setText = (id, text) => { if ($(id)) $(id).textContent = text; };
+function statCard(id, name, title, delay) {
+  return el("article", { class: "card enter flex flex-col gap-3 " + (id === "gpu" || id === "net" ? "col-span-3" : "col-span-3 xl:col-span-2"), style: `animation-delay:${delay}ms` },
+    el("header", { class: "flex items-center gap-2" }, icon(name), el("h2", { class: "font-semibold text-sm me-auto" }, title), el("span", { id: id + "Tag", class: "muted", dir: "ltr" })),
+    el("div", { class: "flex items-center gap-3" }, ring(id, 64), el("div", { class: "min-w-0 ms-auto text-end" }, el("div", { id: id + "Big", class: "font-semibold truncate", dir: "ltr" }, "-"), el("div", { id: id + "Small", class: "muted" }))),
+    el("footer", { class: "flex justify-between gap-2 pt-2 border-t border-outline-variant muted" }, el("span", { id: id + "FootL" }), el("span", { id: id + "FootR", class: "text-white", dir: "ltr" })));
+}
+function liveUpdate() {
+  const L = S.live, s = S.stat || {};
+  if (L.ramTotal) {
+    setRing("ram", (100 * L.ramUsed) / L.ramTotal); setText("ramBig", gb(L.ramUsed)); setText("ramSmall", T("of ", "من أصل ") + gb(L.ramTotal));
+  }
+  if (L.diskTotal) {
+    const used = L.diskTotal - L.diskFree;
+    setRing("disk", (100 * used) / L.diskTotal); setText("diskBig", gb(used)); setText("diskSmall", T("of ", "من أصل ") + gb(L.diskTotal));
+    setText("diskFootR", gb(L.diskFree));
+  }
+  setRing("cpu", L.cpu); setText("cpuFootR", s.CpuCores || "-");
+  setRing("gpu", L.gpu != null ? L.gpu : s.GpuUse); setText("gpuFootR", L.gpuTemp != null ? L.gpuTemp + " °C" : "-");
+  setText("netBig", "↓ " + rate(L.down)); setText("netSmall", "↑ " + rate(L.up));
+  setRing("net", null); setText("netPct", L.connected ? "ON" : "OFF");
+  setText("netFootR", S.showIp ? L.ip || "-" : "••••••••");
+  if (L.uptime != null) setText("uptime", Math.floor(L.uptime / 3600) + T("h ", " س ") + Math.floor((L.uptime % 3600) / 60) + T("m", " د"));
+}
+function pageHome() {
+  const s = S.stat || {};
+  const quick = (label, value, id) => el("div", { class: "flex justify-between items-center px-3 py-2 rounded-md border border-outline-variant bg-surface-container-low" }, el("span", { class: "muted" }, label), el("span", { id, class: "text-sm" }, value));
+  const banner = el("section", { class: "card enter !p-6 mb-4" },
+    el("div", { class: "flex flex-wrap items-center gap-4" },
+      el("div", { class: "me-auto" }, el("h1", { class: "text-2xl font-bold" }, T("Your PC at a glance", "جهازك بنظرة وحدة")),
+        el("p", { class: "muted mt-1" }, (s.User ? ltr(s.User + " @ " + s.Computer) + "  •  " : "") + T("Check first, then clean.", "افحص أول وبعدين نظّف."))),
+      btn(T("Scan junk", "افحص الملفات الزايدة"), () => job("clean", { ids: [...S.sel.clean], measure: true }), false, "radar"),
+      el("button", { type: "button", class: "btn-main pulse-glow text-lg !px-8", onclick: () => job("clean", { ids: [...S.sel.clean], measure: false }) }, icon("wand_stars"), T("Clean now", "نظّف الآن"))),
+    el("div", { class: "grid grid-cols-2 xl:grid-cols-4 gap-3 pt-4 mt-4 border-t border-outline-variant" },
+      quick(T("Microsoft Defender", "حماية Defender"), S.defender == null ? "-" : S.defender ? T("On", "شغالة") : T("Off", "مطفية")),
+      quick(T("Game Mode", "وضع الألعاب"), S.gameOn ? T("On", "شغال") : T("Off", "مطفي")),
+      quick(T("Uptime", "شغال من"), "-", "uptime"),
+      el("button", { type: "button", class: "btn", onclick: () => job("full") }, icon("build"), T("Full care", "صيانة شاملة"))));
+  const cards = grid("grid-cols-6", statCard("disk", "hard_drive", T("Storage", "التخزين"), 80), statCard("ram", "memory_alt", T("Memory", "الرام"), 120),
+    statCard("cpu", "developer_board", T("Processor", "المعالج"), 160), statCard("gpu", "deployed_code", T("Graphics", "كرت الشاشة"), 200), statCard("net", "wifi", T("Network", "الشبكة"), 240));
+  queueMicrotask(() => {
+    setText("diskTag", s.DiskKind || ""); setText("diskFootL", T("Free", "الفاضي"));
+    setText("ramTag", [s.RamType, s.RamSpeed ? s.RamSpeed + " MHz" : ""].filter(Boolean).join(" • "));
+    setText("ramFootL", T("Slots", "المنافذ")); setText("ramFootR", s.RamSlots ? s.RamUsedSlots + " / " + s.RamSlots : "-");
+    setText("cpuBig", s.CpuName || "-"); setText("cpuFootL", T("Cores / threads", "الأنوية / الخيوط"));
+    setText("gpuBig", s.GpuName || "-"); setText("gpuSmall", s.GpuDriver ? T("Driver ", "تعريف ") + s.GpuDriver : ""); setText("gpuFootL", T("Temperature", "الحرارة"));
+    setText("netTag", [s.NetKind, s.NetSpeed, s.Ping != null ? s.Ping + " ms" : ""].filter(Boolean).join(" • "));
+    if ($("netFootL")) $("netFootL").replaceChildren(el("button", { type: "button", class: "hover:text-white underline", onclick: () => { S.showIp = !S.showIp; liveUpdate(); } }, T("Show / hide IP", "إظهار / إخفاء IP")));
+    liveUpdate();
+  });
+  return [banner, cards];
+}
+
+// ------------------------------------------------------------------ pages
+function pageCleanup() {
+  const names = [["Temp", "Temporary files", "الملفات المؤقتة"], ["Update", "Windows Update cache", "كاش تحديثات ويندوز"], ["Reports", "Crash reports and dumps", "تقارير وملفات الأعطال"],
+    ["Thumbs", "Thumbnail and icon cache", "كاش الصور المصغرة والأيقونات"], ["Shader", "Graphics shader cache", "كاش Shader لكرت الشاشة"], ["Browsers", "Browser cache", "كاش المتصفحات"],
+    ["Apps", "Discord, Steam, Teams, Spotify cache", "كاش Discord و Steam و Teams و Spotify"], ["Bin", "Recycle Bin", "سلة المحذوفات"], ["Components", "Old Windows components", "مكونات ويندوز القديمة"], ["WindowsOld", "Windows.old folder", "مجلد Windows.old"]];
+  return [head(T("Cleanup", "التنظيف"), T("Scan shows the size first.", "الفحص بيفرجيك الحجم قبل الحذف."),
+    btn(T("Scan", "فحص"), () => job("clean", { ids: [...S.sel.clean], measure: true }), false, "radar"),
+    btn(T("Clean", "نظّف"), () => job("clean", { ids: [...S.sel.clean], measure: false }), true, "cleaning_services")),
+    grid("grid-cols-1 lg:grid-cols-2", names.map(([id, en, ar]) => check(S.sel.clean, id, two(T(en, ar)))))];
+}
+function featureItems(category) { return Object.entries(D.feature).filter(([, v]) => v.category === category); }
+function pageRepair() {
+  const fixes = featureItems("Fixes").filter(([id]) => !["WPFPanelDISM", "WPFFixesNetwork", "WPFFixesUpdate"].includes(id));
+  return [head(T("Repair and protection", "الإصلاح والحماية")),
+    el("h2", { class: "font-semibold mb-2" }, T("Viruses (Microsoft Defender)", "الفيروسات (Microsoft Defender)")),
+    grid("grid-cols-1 lg:grid-cols-3 mb-5",
+      action("security", T("Quick scan and remove", "فحص سريع وحذف"), "", () => job("security", { mode: "quick" })),
+      action("security", T("Full scan and remove", "فحص كامل وحذف"), T("Can take hours", "ممكن ياخذ ساعات"), () => job("security", { mode: "full" })),
+      action("security", T("Offline scan", "فحص قبل الإقلاع"), T("Restarts the PC", "بيعيد تشغيل الجهاز"), () => job("security", { mode: "offline" }))),
+    el("h2", { class: "font-semibold mb-2" }, T("Windows", "ويندوز")),
+    grid("grid-cols-1 lg:grid-cols-3",
+      action("build", T("Repair Windows", "إصلاح ويندوز"), "CHKDSK + DISM + SFC", () => job("repair")),
+      action("apps", T("Install missing libraries", "نزّل الملفات الناقصة"), "VC++ • .NET • DirectX", () => job("runtimes")),
+      action("wifi", T("Reset network", "إعادة ضبط الشبكة"), "", () => job("network")),
+      action("update", T("Fix Windows Update", "إصلاح تحديثات ويندوز"), "", () => job("updatefix")),
+      action("refresh", T("Restore point", "نقطة استعادة"), "", () => job("restorepoint")),
+      action("refresh", T("Reset this PC", "إعادة ضبط الجهاز"), T("Official Windows reset", "أداة ويندوز الرسمية"), () => job("reset")),
+      fixes.map(([id, v]) => action("build", tr(v.Content), desc(v.Description), () => job("feature", { id }))))];
+}
+function pageTweaks() {
+  const state = S.cache.tweaks || { toggles: {}, combos: {} };
+  const categories = [...new Set(Object.values(D.tweaks).map((v) => v.category))].sort();
+  const refresh = () => query("tweaks.state");
+  const make = () => categories.flatMap((category) => {
+    const items = Object.entries(D.tweaks).filter(([id, v]) => v.category === category && id !== "WPFchangedns" && matches("tweaks", tr(v.Content) + " " + v.Content));
+    if (!items.length) return [];
+    return [el("h2", { class: "font-semibold mt-3" }, tr(category.replace("z__", ""))), grid("grid-cols-1 xl:grid-cols-2", items.map(([id, v]) => {
+      const text = two(tr(v.Content), desc(v.Description));
+      if (v.Type === "Toggle") {
+        const box = el("input", { type: "checkbox", "aria-label": tr(v.Content), onchange: (e) => job("toggle", { id, on: e.target.checked }, refresh) });
+        box.checked = !!state.toggles[id];
+        return el("label", { class: "row cursor-pointer" }, text, box);
+      }
+      if (v.Type === "Combobox") {
+        const options = String(v.ComboItems).split("|").length > 1 ? String(v.ComboItems).split("|") : String(v.ComboItems).split(" ");
+        const select = el("select", { "aria-label": tr(v.Content), onchange: (e) => job("combo", { id, state: e.target.value }, refresh) }, options.map((o) => el("option", { value: o }, o)));
+        select.value = state.combos[id] || options[0];
+        return el("div", { class: "row" }, text, select);
+      }
+      if (v.Type === "Button") {
+        const run = id === "WPFOOSUbutton" ? () => job("oosu") : () => job("ultimate", { on: id === "WPFAddUltPerf" });
+        return el("div", { class: "row" }, text, btn(T("Run", "شغّل"), run));
+      }
+      return check(S.sel.tweaks, id, text);
+    }))];
+  });
+  const dns = el("select", { "aria-label": "DNS" }, ["Default", "DHCP", "Fastest", ...Object.keys(D.dns)].map((n) => el("option", { value: n }, n === "Default" ? T("DNS: no change", "DNS: بدون تغيير") : "DNS: " + n)));
+  dns.value = S.dns || "Default"; dns.onchange = () => { S.dns = dns.value; };
+  const preset = (name) => () => { S.sel.tweaks = new Set(D.preset[name] || []); redraw("tweaks"); };
+  return [head(T("Tweaks", "التويكات"), T("Switches apply at once. Ticked items apply with the button.", "المفاتيح بتتطبق فوراً، والمعلّم بيتطبق بالزر."), dns,
+    btn(T("Apply", "طبّق"), () => job("tweaks.apply", { ids: [...S.sel.tweaks], dns: S.dns || "Default" }, refresh), true),
+    btn(T("Undo", "تراجع"), () => job("tweaks.undo", { ids: [...S.sel.tweaks] }, refresh))),
+    el("div", { class: "flex flex-wrap gap-2 mb-3" }, btn(T("Standard", "الأساسي"), preset("Standard")), btn(T("Minimal", "الخفيف"), preset("Minimal")), btn(T("Advanced", "المتقدم"), preset("Advanced")),
+      btn(T("Clear", "مسح التحديد"), () => { S.sel.tweaks.clear(); redraw("tweaks"); }), btn(T("Detect applied", "اكشف المطبّق"), () => job("tweaks.detect")),
+      btn(T("Save", "حفظ"), () => job("export", { ids: [...S.sel.tweaks] })), btn(T("Load", "تحميل"), () => job("import"))),
+    ...listPage("tweaks", make)];
+}
+function pageDrivers() {
+  return [head(T("My PC and drivers", "جهازي والتعريفات"), T("Drivers come from Windows Update only.", "التعريفات من Windows Update الرسمي بس.")),
+    grid("grid-cols-1 lg:grid-cols-3",
+      action("radar", T("Device report", "تقرير الجهاز"), T("Disk health, driver problems, crashes", "صحة الأقراص، مشاكل التعريفات، الأعطال"), () => { openLog(true); job("report"); }),
+      action("memory", T("Search for drivers", "ابحث عن تعريفات"), "", () => { openLog(true); job("drivers", { install: false }); }),
+      action("memory", T("Install drivers", "ثبّت التعريفات"), T("Makes a restore point first", "بيعمل نقطة استعادة أول"), () => { openLog(true); job("drivers", { install: true }); }),
+      action("description", T("Export system report", "صدّر تقرير النظام"), "JSON", () => job("envreport")))];
+}
+function pageGame() {
+  const rows = S.cache.startup;
+  const reload = () => { query("startup.list"); query("game.status"); };
+  return [head(T("Game mode", "وضع الألعاب"), T("High performance, no background recording, no mouse acceleration. NOX stops its own animations too.", "أداء عالي، بدون تسجيل بالخلفية، بدون تسارع ماوس. وNOX كمان بيوقف حركاته."),
+    S.gameOn ? btn(T("Turn off (restore)", "أطفي (رجّع إعداداتي)"), () => job("game", { on: false }, reload)) : btn(T("Turn on", "شغّل"), () => job("game", { on: true }, reload), true, "sports_esports")),
+    el("h2", { class: "font-semibold mb-2" }, T("Startup programs", "برامج بدء التشغيل")),
+    ...(rows ? listPage("startup", () => rows.filter((r) => matches("startup", r.name)).map((r) => {
+      const box = el("input", { type: "checkbox", "aria-label": r.name, onchange: (e) => job("startup.set", { id: r.id, on: e.target.checked }, reload) });
+      box.checked = r.on;
+      return el("label", { class: "row cursor-pointer" }, picture(r.icon), two(r.name, r.on ? T("On", "شغال") : T("Off", "موقوف")), box);
+    })) : [loading()])];
+}
+function pageTasks() {
+  const rows = S.cache.tasks;
+  return [head(T("Task manager", "مدير المهام"), "", btn(T("Refresh", "تحديث"), () => query("tasks.list"), false, "refresh"),
+    btn(T("End selected", "إنهاء المحدد"), () => job("tasks.kill", { ids: [...S.sel.tasks] }, () => { S.sel.tasks.clear(); query("tasks.list"); }), true)),
+    ...(rows ? listPage("tasks", () => rows.filter((r) => matches("tasks", r.name)).map((r) => {
+      const content = [picture(r.icon), two(r.name, "PID " + r.id), el("span", { class: "text-sm", dir: "ltr" }, r.mb + " MB")];
+      return r.protected ? el("div", { class: "row opacity-60" }, el("span", { class: "w-4" }), content) : check(S.sel.tasks, r.id, content);
+    })) : [loading()])];
+}
+function pageInstall() {
+  const make = () => {
+    const groups = {};
+    for (const [id, a] of Object.entries(D.applications)) if (matches("install", a.content + " " + a.category)) (groups[a.category] = groups[a.category] || []).push([id, a]);
+    return Object.keys(groups).sort().flatMap((c) => [el("h2", { class: "font-semibold mt-3" }, tr(c)), grid("grid-cols-2 xl:grid-cols-3", groups[c].map(([id, a]) =>
+      check(S.sel.apps, id, el("img", { class: "pic", src: "icons/" + encodeURIComponent(id) + ".png", alt: "", loading: "lazy" }), two(a.content + (a.foss ? "  · FOSS" : ""), a.description))))]);
+  };
+  const manager = el("select", { "aria-label": T("Package manager", "مدير الحزم"), onchange: (e) => { S.manager = e.target.value; } }, el("option", { value: "Winget" }, "WinGet"), el("option", { value: "Choco" }, "Chocolatey"));
+  manager.value = S.manager;
+  const run = (act) => () => job("pkg", { action: act, ids: [...S.sel.apps] });
+  return [head(T("Install programs", "تثبيت البرامج"), "", manager, btn(T("Install", "ثبّت"), run("install"), true, "install_desktop"), btn(T("Uninstall", "احذف"), run("uninstall"))),
+    el("div", { class: "flex flex-wrap gap-2 mb-3" }, btn(T("Upgrade all", "حدّث الكل"), run("upgrade")), btn(T("Detect installed", "اكشف المثبّت"), () => job("pkg.installed")),
+      btn(T("Clear", "مسح التحديد"), () => { S.sel.apps.clear(); redraw("install"); }), btn(T("Save", "حفظ"), () => job("export", { ids: [...S.sel.apps] })), btn(T("Load", "تحميل"), () => job("import"))),
+    ...listPage("install", make)];
+}
+function pageLeftovers() {
+  const { app, rows } = S.left, close = () => { S.left = null; redraw("uninstall"); query("apps.list"); };
+  const kinds = { folder: T("Folder", "مجلد"), shortcut: T("Shortcut", "اختصار"), registry: T("Registry", "ريجستري"), startup: T("Startup", "بدء التشغيل"), service: T("Service", "خدمة"), task: T("Scheduled task", "مهمة مجدولة") };
+  return [head(T("Leftovers of ", "بقايا ") + app, rows.length ? T("Check the list before removing.", "راجع القائمة قبل المسح.") : T("Nothing was left behind.", "ما ضل إشي من البرنامج."),
+    rows.length ? btn(T("Remove selected", "امسح المحدد"), () => job("apps.purge", { ids: [...S.sel.left] }), true, "delete_sweep") : null,
+    btn(T("Close", "إغلاق"), close)),
+    el("div", { class: "flex flex-col gap-2" }, rows.map((r) => check(S.sel.left, r.id, icon(r.kind === "folder" ? "folder" : "description"), two(r.name, kinds[r.kind]))))];
+}
+function pageUninstall() {
+  if (S.left) return pageLeftovers();
+  const rows = S.cache.apps;
+  return [head(T("Uninstall programs", "إزالة البرامج"), "", btn(T("Refresh", "تحديث"), () => query("apps.list"), false, "refresh"), btn(T("Built-in Windows apps", "تطبيقات ويندوز المدمجة"), () => go("appx"))),
+    ...(rows ? listPage("apps", () => rows.filter((r) => matches("apps", r.name)).map((r) =>
+      el("div", { class: "row" }, picture(r.icon), two(r.name, [r.version, r.mb ? r.mb + " MB" : ""].filter(Boolean).join("  •  ")), btn(T("Remove completely", "احذف من الجذور"), () => job("apps.uninstall", { id: r.id }))))) : [loading()])];
+}
+function pageAppx() {
+  const icons = S.cache.appx || {};
+  const make = () => Object.entries(D.appx).filter(([, a]) => matches("appx", a.Content)).map(([id, a]) => check(S.sel.appx, id, picture(icons[id]), two(a.Content, desc(a.Description))));
+  return [head(T("Built-in Windows apps", "تطبيقات ويندوز المدمجة"), "", btn(T("Remove", "احذف"), () => job("appx.remove", { ids: [...S.sel.appx] }), true, "delete_sweep"),
+    btn(T("Reinstall", "رجّعها"), () => job("appx.install", { ids: [...S.sel.appx] })), btn(T("Recommended", "المقترح"), () => { S.sel.appx = new Set(D.preset.AppxDefault || []); redraw("appx"); }),
+    btn(T("Select all", "حدد الكل"), () => { S.sel.appx = new Set(Object.keys(D.appx)); redraw("appx"); }), btn(T("Clear", "مسح التحديد"), () => { S.sel.appx.clear(); redraw("appx"); })),
+    ...listPage("appx", make)];
+}
+function pageStorage() {
+  const rows = S.cache.space;
+  return [head(T("Storage", "التخزين"), T("What takes the space in your user folder. NOX deletes nothing here.", "شو ماخذ المساحة بمجلدك. NOX ما بيحذف إشي من هون."),
+    btn(T("Scan", "افحص"), () => job("space.scan"), true, "hard_drive")),
+    el("div", { class: "flex flex-col gap-2" }, (rows || []).map((r) => el("div", { class: "row" }, icon(r.folder ? "folder" : "description"), two(r.name), el("span", { class: "text-sm", dir: "ltr" }, r.gb + " GB"),
+      btn(T("Open", "افتح"), () => query("space.open", { path: r.path })))))];
+}
+function pageFeatures() {
+  const toInstall = featureItems("Features").filter(([, v]) => v.Type !== "Button");
+  const section = (title, items) => [el("h2", { class: "font-semibold mt-5 mb-2" }, title), grid("grid-cols-2 xl:grid-cols-3", items.map(([id, v]) => action("settings", tr(v.Content), desc(v.Description), () => job("feature", { id }))))];
+  return [head(T("Windows features", "ميزات ويندوز"), "", btn(T("Install selected", "ثبّت المحدد"), () => job("features.install", { ids: [...S.sel.features] }), true)),
+    grid("grid-cols-1 xl:grid-cols-2", toInstall.map(([id, v]) => check(S.sel.features, id, two(tr(v.Content), desc(v.Description))))),
+    section(tr("Legacy Windows Panels"), featureItems("Legacy Windows Panels")), section(tr("Remote Access"), featureItems("Remote Access"))];
+}
+function pageUpdates() {
+  return [head(T("Windows updates", "تحديثات ويندوز")), grid("grid-cols-1 lg:grid-cols-3",
+    action("update", T("Default", "الافتراضي"), T("Normal Windows behaviour", "سلوك ويندوز العادي"), () => job("updates", { mode: "default" })),
+    action("security", T("Security only (recommended)", "الأمنية بس (الأفضل)"), T("Delays feature updates", "بيأخر تحديثات الميزات"), () => job("updates", { mode: "security" })),
+    action("close", T("Disable updates", "تعطيل التحديثات"), T("Not safe", "مش آمن"), () => job("updates", { mode: "disable" })))];
+}
+function pageIso() {
+  const i = S.iso || { editions: [], usb: [], edition: 0 };
+  const edition = el("select", { class: "w-full", "aria-label": T("Edition", "الإصدار") }, i.editions.map((e, n) => el("option", { value: n }, e)));
+  edition.value = String(i.edition);
+  const drivers = el("input", { type: "checkbox" });
+  const usb = el("select", { class: "w-full", "aria-label": "USB" }, i.usb.map((e, n) => el("option", { value: n }, e)));
+  const step = (title, ...kids) => el("section", { class: "card flex flex-col gap-3 mb-3" }, el("h2", { class: "font-semibold" }, title), kids);
+  return [head(T("Windows 11 Creator", "صانع Windows 11"), T("Start from an official Windows 11 ISO.", "ابدأ من ملف ISO رسمي لويندوز 11."),
+    btn(T("Download the ISO from Microsoft", "نزّل ISO من Microsoft"), () => query("isodownload")), btn(T("Resume", "أكمل السابق"), () => job("iso.resume")), btn(T("Start over", "من الأول"), () => job("iso.reset"))),
+    step("1. " + T("Choose the ISO", "اختار ملف ISO"), el("p", { class: "muted select-text", dir: "ltr" }, i.path || ""), el("div", { class: "flex gap-2" }, btn(T("Browse", "تصفّح"), () => job("iso.browse")), btn(T("Mount and verify", "افحص الملف"), () => job("iso.verify")))),
+    step("2. " + T("Modify", "التعديل"), edition, el("label", { class: "flex gap-2 text-sm" }, drivers, T("Add this PC's drivers", "ضيف تعريفات هاد الجهاز")),
+      el("div", {}, btn(T("Modify", "عدّل"), () => { openLog(true); job("iso.modify", { edition: Number(edition.value || 0), drivers: drivers.checked }); }))),
+    step("3. " + T("Output", "الناتج"), el("div", { class: "flex gap-2" }, btn(T("Save as ISO", "احفظ ISO"), () => job("iso.export")), btn(T("Find USB drives", "دوّر على فلاشة"), () => job("iso.usb.list"))), usb,
+      el("div", {}, btn(T("Write to USB (erases it)", "اكتب على الفلاشة (بيمسحها)"), () => job("iso.usb.write", { index: Number(usb.value || 0) }))))];
+}
+
+// ------------------------------------------------------------------ navigation
+const PAGES = [
+  ["home", "dashboard", "Dashboard", "لوحة التحكم", pageHome],
+  ["cleanup", "cleaning_services", "Cleanup", "التنظيف", pageCleanup],
+  ["repair", "build", "Repair & security", "الإصلاح والحماية", pageRepair],
+  ["tweaks", "tune", "Tweaks", "التويكات", pageTweaks, () => query("tweaks.state")],
+  ["drivers", "memory", "Drivers", "التعريفات", pageDrivers],
+  ["game", "sports_esports", "Game mode", "وضع الألعاب", pageGame, () => { query("startup.list"); query("game.status"); }],
+  ["tasks", "monitor_heart", "Task manager", "مدير المهام", pageTasks, () => query("tasks.list")],
+  ["install", "install_desktop", "Install", "تثبيت البرامج", pageInstall],
+  ["uninstall", "delete_sweep", "Uninstall", "إزالة البرامج", pageUninstall, () => query("apps.list")],
+  ["appx", "apps", "Windows apps", "تطبيقات ويندوز", pageAppx, () => query("appx.list")],
+  ["storage", "hard_drive", "Storage", "التخزين", pageStorage],
+  ["features", "settings", "Windows features", "ميزات ويندوز", pageFeatures],
+  ["updates", "update", "Updates", "التحديثات", pageUpdates],
+  ["iso", "album", "Windows 11 Creator", "صانع Windows 11", pageIso]
+];
+function redraw(id) {
+  if (S.page !== id) return;
+  const page = $("page"), top = page.scrollTop;
+  page.replaceChildren(...PAGES.find((p) => p[0] === id)[4]());
+  page.scrollTop = top;
+}
+function go(id) {
+  S.page = id;
+  for (const b of $("nav").children) b.classList.toggle("on", b.dataset.page === id);
+  redraw(id); $("page").scrollTop = 0;
+  const load = PAGES.find((p) => p[0] === id)[5];
+  if (load) load();
+}
+function openLog(open) {
+  $("log").classList.toggle("hidden", !open);
+  $("logToggle").textContent = (open ? "▾ " : "▴ ") + T("Log", "السجل");
+}
+function chrome() {
+  document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === "ar" ? "rtl" : "ltr";
+  $("tagline").textContent = T("PC care and tuning", "إدارة وتحسين النظام");
+  $("lang").textContent = S.lang === "ar" ? "English" : "العربية";
+  $("stop").textContent = T("Stop", "إيقاف");
+  $("logFile").textContent = T("Log file", "ملف السجل");
+  $("nav").replaceChildren(...PAGES.map(([id, name, en, ar]) => el("button", { type: "button", class: "nav" + (S.page === id ? " on" : ""), "data-page": id, onclick: () => go(id) }, icon(name), T(en, ar))));
+  openLog(!$("log").classList.contains("hidden"));
+}
+(function start() {
+  const sky = $("sky");
+  // fixed positions from a small generator, so the sky looks the same on every start
+  let seed = 7; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (let n = 0; n < 16; n++) {
+    const size = 1.2 + rnd() * 1.6;
+    sky.append(el("span", { class: "star", style: `top:${rnd() * 96}%;left:${rnd() * 98}%;width:${size}px;height:${size}px;--dur:${3.5 + rnd() * 2.5}s;--delay:${rnd() * 3}s` }));
+  }
+  $("lang").onclick = () => { S.lang = S.lang === "ar" ? "en" : "ar"; post({ host: "lang", value: S.lang }); chrome(); if (!S.busy) $("status").textContent = ""; redraw(S.page); };
+  $("logToggle").onclick = () => openLog($("log").classList.contains("hidden"));
+  $("stop").onclick = () => modal("NOX", T("Stop the running job? A half-finished change may need to be run again.", "نوقف العملية؟ التغيير اللي ما خلص ممكن يلزمه إعادة."), true, (yes) => { if (yes) post({ host: "stop" }); });
+  addEventListener("blur", () => window.nox.hidden(true));
+  addEventListener("focus", () => window.nox.hidden(false));
+  $("logFile").onclick = () => post({ host: "logfile" });
+  chrome(); go("home");
+  post({ host: "ready" });
+  query("static"); query("game.status");
+})();

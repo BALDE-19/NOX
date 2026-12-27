@@ -1,0 +1,5 @@
+rust/target/
+rust/ui/dist/
+uibuild/node_modules/
+rust/engine/engine.ps1
+__pycache__/

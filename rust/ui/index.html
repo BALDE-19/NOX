@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self'">
+<title>NOX</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="sky" class="fixed inset-0 pointer-events-none overflow-hidden sky" aria-hidden="true"><div class="shooting"></div></div>
+<div class="relative z-10 flex h-full">
+  <aside class="w-56 shrink-0 bg-surface-container-low/95 border-e border-outline-variant flex flex-col p-3 gap-3 min-h-0">
+    <div class="flex items-center gap-3 pb-3 border-b border-outline-variant">
+      <div class="w-10 h-10 rounded-md bg-surface-container border border-outline shadow-[0_0_18px_rgba(255,255,255,0.14)] flex items-center justify-center">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11Z" fill="#fff"/><circle cx="17.5" cy="6.5" r="1.2" fill="#fff"/></svg>
+      </div>
+      <div><div dir="ltr" class="text-lg font-bold tracking-widest leading-none">NOX</div><div id="tagline" class="muted mt-1"></div></div>
+    </div>
+    <nav id="nav" class="flex-1 overflow-auto flex flex-col gap-0.5"></nav>
+    <button id="lang" type="button" class="btn w-full"></button>
+  </aside>
+  <div class="flex-1 flex flex-col min-w-0">
+    <main id="page" class="flex-1 overflow-auto p-6"></main>
+    <section id="activity" class="border-t border-outline-variant bg-surface-container-low/95 px-4 py-2">
+      <div class="flex items-center gap-3">
+        <button id="logToggle" type="button" class="muted hover:text-white"></button>
+        <div id="status" class="flex-1 text-xs truncate"></div>
+        <button id="logFile" type="button" class="muted underline hover:text-white"></button>
+        <button id="stop" type="button" class="btn !py-1 !px-3 !text-xs hidden"></button>
+      </div>
+      <div class="h-1 mt-1 rounded-full bg-surface-container-high overflow-hidden"><div id="bar" class="h-full bg-white rounded-full" style="width:0"></div></div>
+      <pre id="log" class="hidden mt-2 h-40 overflow-auto text-xs leading-5 whitespace-pre-wrap select-text text-on-surface-variant font-mono" dir="auto"></pre>
+    </section>
+  </div>
+</div>
+<div id="modal" class="hidden fixed inset-0 z-50 bg-black/70 items-center justify-center p-6">
+  <div class="card max-w-lg w-full" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle" class="font-bold mb-2"></h2>
+    <p id="modalText" class="text-sm whitespace-pre-wrap break-words max-h-72 overflow-auto select-text" dir="auto"></p>
+    <div class="flex gap-3 justify-end mt-4"><button id="modalNo" type="button" class="btn"></button><button id="modalYes" type="button" class="btn-main !py-2"></button></div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

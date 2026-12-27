@@ -1,0 +1,35 @@
+name: Windows test
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Engine under Windows PowerShell
+        shell: bash
+        run: |
+          mkdir -p results
+          python rust/engine/build_engine.py
+          python ci/engine_test.py || true
+      - name: The app itself
+        shell: bash
+        run: |
+          pip install playwright
+          python ci/app_test.py || true
+      - name: Publish results
+        if: always()
+        shell: bash
+        run: |
+          cp -r results "$RUNNER_TEMP/res"
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git checkout --orphan results
+          git rm -rfq .
+          cp "$RUNNER_TEMP"/res/* .
+          git add -- *.txt $(ls *.png 2>/dev/null)
+          git commit -qm "results for ${GITHUB_SHA::7}"
+          git push -f origin results

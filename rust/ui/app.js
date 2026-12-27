@@ -105,7 +105,7 @@ window.nox = {
   live(data) { S.live = data; if (S.page === "home") liveUpdate(); },
   silent() { say(T("The engine is not answering. Press \"Log file\" and send it.", "المحرك ما عم يرد. اكبس \"ملف السجل\" وابعته.")); openLog(true); },
   died(worker) { if (worker === "q") say(T("The engine stopped while reading. Press \"Log file\".", "المحرك وقف وهو بيقرأ. اكبس \"ملف السجل\".")); if (worker === "j") { S.busy = false; progress(T("The engine stopped. It restarts with the next action.", "المحرك وقف. بيرجع يشتغل مع أول عملية."), 0); } },
-  hidden(on) { document.body.classList.toggle("still", on || S.gameOn); }
+  hidden(on) { S.away = on; document.body.classList.toggle("still", on || S.gameOn); }
 };
 
 // ------------------------------------------------------------------ building blocks
@@ -198,7 +198,7 @@ function showTemps() {
 let tempsAsked = 0;
 setInterval(() => {
   const state = S.temps && S.temps.state;
-  if (S.page !== "home" || document.hidden || document.body.classList.contains("away") || state === "missing" || Date.now() - tempsAsked < 20000) return;
+  if (S.page !== "home" || document.hidden || S.away || state === "missing" || Date.now() - tempsAsked < 20000) return;
   tempsAsked = Date.now();
   query("temps.read");
 }, 4000);

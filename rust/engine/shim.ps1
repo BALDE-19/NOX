@@ -293,8 +293,12 @@ function Invoke-NoxCommand {
         }
         "appx.list" {
             $icons = @{}
-            foreach ($prop in $sync.configs.appx.PSObject.Properties) { $icons[$prop.Name] = Get-NoxAppxData $prop.Value.PackageId }
-            Send-Nox @{ t = "appx"; icons = $icons }
+            $installed = @{}
+            foreach ($prop in $sync.configs.appx.PSObject.Properties) {
+                $installed[$prop.Name] = [bool](Get-AppxPackage -Name $prop.Value.PackageId -ErrorAction SilentlyContinue)
+                $icons[$prop.Name] = if ($installed[$prop.Name]) { Get-NoxAppxData $prop.Value.PackageId } else { "" }
+            }
+            Send-Nox @{ t = "appx"; icons = $icons; installed = $installed }
         }
         "appx.remove" { $sync.selectedAppx = @(Assert-NoxKeys $c.ids $sync.configs.appx); Invoke-WPFAppxRemoval }
         "appx.install" { $sync.selectedAppx = @(Assert-NoxKeys $c.ids $sync.configs.appx); Invoke-WPFAppxInstall }

@@ -89,7 +89,7 @@ window.nox = {
       case "profile": S.profile = m.active; redraw("profiles"); break;
       case "space": S.cache.space = m.rows; redraw("storage"); break;
       case "tweaks": S.cache.tweaks = m; redraw("tweaks"); break;
-      case "appx": S.cache.appx = m.icons; redraw("appx"); break;
+      case "appx": S.cache.appx = m; redraw("appx"); break;
       case "selected": S.sel[m.group] = new Set(m.ids); redraw(m.group === "apps" ? "install" : "tweaks"); break;
       case "imported":
         for (const group of ["apps", "tweaks", "appx"]) {
@@ -135,6 +135,12 @@ function listPage(key, make) {
   fill();
   return [search(key, fill), box];
 }
+
+// ------------------------------------------------------------------ pictures
+const APPX = {"WPFAppxMicrosoft_WindowsFeedbackHub": ["feedback", "إرسال الملاحظات لمايكروسوفت"], "WPFAppxMicrosoft_GetHelp": ["help", "مساعدة ودعم مايكروسوفت"], "WPFAppxMicrosoft_OutlookForWindows": ["mail", "البريد والتقويم"], "WPFAppxMSTeams": ["groups", "محادثات واجتماعات"], "WPFAppxClipchamp_Clipchamp": ["movie_edit", "تعديل الفيديو"], "WPFAppxMicrosoft_MicrosoftOfficeHub": ["work", "مدخل تطبيقات أوفيس"], "WPFAppxMicrosoft_ZuneMusic": ["music_note", "مشغل الصوت والفيديو"], "WPFAppxMicrosoft_BingSearch": ["search", "بحث Bing"], "WPFAppxMicrosoftCorporationII_QuickAssist": ["support_agent", "مساعدة عن بُعد"], "WPFAppxMicrosoft_WindowsDevHome": ["code", "أدوات المبرمجين"], "WPFAppxMicrosoft_WindowsCrossDevice": ["devices", "ربط الموبايل"], "WPFAppxMicrosoft_Todos": ["checklist", "قائمة المهام"], "WPFAppxMicrosoft_PowerAutomateDesktop": ["account_tree", "أتمتة المهام"], "WPFAppxMicrosoft_YourPhone": ["smartphone", "ربط التلفون"], "WPFAppxMicrosoft_MicrosoftStickyNotes": ["sticky_note_2", "ملاحظات لاصقة"], "WPFAppxMicrosoft_WindowsSoundRecorder": ["mic", "مسجل الصوت"], "WPFAppxMicrosoft_WindowsAlarms": ["alarm", "الساعة والمنبه"], "WPFAppxMicrosoft_Paint": ["palette", "الرسام"], "WPFAppxMicrosoft_WindowsNotepad": ["edit_note", "المفكرة"], "WPFAppxMicrosoft_ScreenSketch": ["content_cut", "أداة القص"], "WPFAppxMicrosoft_Copilot": ["smart_toy", "المساعد الذكي"], "WPFAppxMicrosoft_WindowsCalculator": ["calculate", "الآلة الحاسبة"], "WPFAppxMicrosoft_WindowsCamera": ["photo_camera", "الكاميرا"], "WPFAppxMicrosoft_WindowsPhotos": ["image", "الصور"], "WPFAppxMicrosoft_BingNews": ["newspaper", "الأخبار"], "WPFAppxMicrosoft_BingWeather": ["partly_cloudy_day", "الطقس"], "WPFAppxMicrosoft_GamingApp": ["stadia_controller", "تطبيق Xbox"], "WPFAppxMicrosoft_XboxGamingOverlay": ["videogame_asset", "شريط الألعاب"], "WPFAppxMicrosoft_XboxIdentityProvider": ["badge", "تسجيل دخول Xbox (لازم لبعض الألعاب)"], "WPFAppxMicrosoft_XboxSpeechToTextOverlay": ["record_voice_over", "تحويل كلام اللاعبين لنص"], "WPFAppxMicrosoft_Xbox_TCUI": ["chat", "محادثة Xbox داخل الألعاب"], "WPFAppxMicrosoft_StartExperiencesApp": ["window", "محتوى قائمة ابدأ"], "WPFAppxMicrosoft_MicrosoftSolitaireCollection": ["playing_cards", "ألعاب الورق"], "WPFAppxMicrosoft_ZuneVideo": ["movie", "أفلام وتلفزيون"]};
+const PICS = [["activity", "history"], ["hibern", "bedtime"], ["widget", "widgets"], ["start menu", "window"], ["store", "storefront"], ["location", "location_on"], ["service", "settings_suggest"], ["svchost", "memory"], ["brave", "public"], ["edge", "public"], ["rdp", "devices"], ["consumer", "shopping_bag"], ["telemetry", "visibility_off"], ["delivery", "local_shipping"], ["bitlocker", "lock"], ["utc", "schedule"], ["time", "schedule"], ["onedrive", "cloud_off"], ["gallery", "image"], ["visual", "auto_awesome"], ["reserved", "hard_drive"], ["restore", "history"], ["end task", "cancel"], ["storage sense", "hard_drive"], [" ai", "smart_toy"], ["wpbt", "developer_board"], ["companion", "devices"], ["razer", "mouse"], ["logitech", "mouse"], ["notification", "notifications"], ["adobe", "block"], ["right-click", "mouse"], ["cleanup", "cleaning_services"], ["temporary", "delete"], ["ipv", "lan"], ["teredo", "lan"], ["search", "search"], ["background", "layers"], ["explorer", "folder_open"], ["folder", "folder_open"], ["bsod", "error"], ["battery", "battery_full"], ["dark", "dark_mode"], ["extension", "description"], ["hidden", "visibility"], ["logon", "login"], ["login", "login"], ["outlook", "mail"], ["scrollbar", "swap_vert"], ["multiplane", "monitor"], ["mouse", "mouse"], ["num lock", "keyboard"], ["snapping", "grid_view"], ["sleep", "bedtime"], ["settings home", "settings"], ["lock", "lock"], ["sticky", "keyboard"], ["taskbar", "dock_to_bottom"], ["task view", "grid_view"], ["game", "sports_esports"], ["long path", "route"], ["dns", "dns"], ["o&o", "security"], ["ultimate", "bolt"], ["performance", "bolt"], [".net", "code"], ["ntp", "schedule"], ["hyper", "dns"], ["media", "music_note"], ["wsl", "terminal"], ["nfs", "folder_shared"], ["registry", "save"], ["recovery", "medical_services"], ["sandbox", "inventory_2"], ["ssh", "terminal"], ["browser", "public"], ["discord", "chat"], ["recycle", "delete"], ["shader", "memory"], ["thumbnail", "image"], ["crash", "bug_report"], ["update", "update"], ["component", "widgets"], ["windows.old", "history"], ["temp", "delete"]];
+const picFor = (text) => { const t = " " + String(text).toLowerCase(); const hit = PICS.find(([word]) => t.includes(word)); return hit ? hit[1] : "tune"; };
+const chip = (name) => el("span", { class: "chip" }, icon(name));
 
 // ------------------------------------------------------------------ dashboard
 const ltr = (text) => "\u2066" + text + "\u2069";   // keeps numbers and units in order inside Arabic
@@ -213,7 +219,7 @@ function pageCleanup() {
   return [head(T("Cleanup", "التنظيف"), T("Scan shows the size first.", "الفحص بيفرجيك الحجم قبل الحذف."),
     btn(T("Scan", "فحص"), () => job("clean", { ids: [...S.sel.clean], measure: true }), false, "radar"),
     btn(T("Clean", "نظّف"), () => job("clean", { ids: [...S.sel.clean], measure: false }), true, "cleaning_services")),
-    grid("grid-cols-1 lg:grid-cols-2", names.map(([id, en, ar]) => check(S.sel.clean, id, two(T(en, ar)))))];
+    grid("grid-cols-1 lg:grid-cols-2", names.map(([id, en, ar]) => check(S.sel.clean, id, chip(picFor(en)), two(T(en, ar)))))];
 }
 function featureItems(category) { return Object.entries(D.feature).filter(([, v]) => v.category === category); }
 function pageRepair() {
@@ -232,7 +238,7 @@ function pageRepair() {
       action("update", T("Fix Windows Update", "إصلاح تحديثات ويندوز"), "", () => job("updatefix")),
       action("refresh", T("Restore point", "نقطة استعادة"), "", () => job("restorepoint")),
       action("refresh", T("Reset this PC", "إعادة ضبط الجهاز"), T("Official Windows reset", "أداة ويندوز الرسمية"), () => job("reset")),
-      fixes.map(([id, v]) => action("build", tr(v.Content), desc(v.Description), () => job("feature", { id }))))];
+      fixes.map(([id, v]) => action(picFor(v.Content), tr(v.Content), desc(v.Description), () => job("feature", { id }))))];
 }
 function pageTweaks() {
   const state = S.cache.tweaks || { toggles: {}, combos: {} };
@@ -247,23 +253,24 @@ function pageTweaks() {
     const items = Object.entries(D.tweaks).filter(([id, v]) => v.category === category && id !== "WPFchangedns" && matches("tweaks", tr(v.Content) + " " + v.Content));
     if (!items.length) return [];
     return [el("h2", { class: "font-semibold mt-3" }, tr(category.replace("z__", ""))), grid("grid-cols-1 xl:grid-cols-2", items.map(([id, v]) => {
+      const pic = chip(picFor(v.Content));
       const text = two(tr(v.Content), desc(v.Description));
       if (v.Type === "Toggle") {
         const box = el("input", { type: "checkbox", class: "switch", "aria-label": tr(v.Content), onchange: (e) => job("toggle", { id, on: e.target.checked }, refresh) });
         box.checked = !!state.toggles[id];
-        return el("label", { class: "row cursor-pointer" }, text, box);
+        return el("label", { class: "row cursor-pointer" }, pic, text, box);
       }
       if (v.Type === "Combobox") {
         const options = String(v.ComboItems).split("|").length > 1 ? String(v.ComboItems).split("|") : String(v.ComboItems).split(" ");
         const select = el("select", { "aria-label": tr(v.Content), onchange: (e) => job("combo", { id, state: e.target.value }, refresh) }, options.map((o) => el("option", { value: o }, o)));
         select.value = state.combos[id] || options[0];
-        return el("div", { class: "row" }, text, select);
+        return el("div", { class: "row" }, pic, text, select);
       }
       if (v.Type === "Button") {
         const run = id === "WPFOOSUbutton" ? () => job("oosu") : () => job("ultimate", { on: id === "WPFAddUltPerf" });
-        return el("div", { class: "row" }, text, btn(T("Run", "شغّل"), run));
+        return el("div", { class: "row" }, pic, text, btn(T("Run", "شغّل"), run));
       }
-      return check(S.sel.tweaks, id, text);
+      return check(S.sel.tweaks, id, pic, text);
     }))];
   });
   const dns = el("select", { "aria-label": "DNS" }, ["Default", "DHCP", "Fastest", ...Object.keys(D.dns)].map((n) => el("option", { value: n }, n === "Default" ? T("DNS: no change", "DNS: بدون تغيير") : "DNS: " + n)));
@@ -338,11 +345,25 @@ function pageUninstall() {
       el("div", { class: "row" }, picture(r.icon), two(r.name, [r.version, r.mb ? r.mb + " MB" : ""].filter(Boolean).join("  •  ")), btn(T("Remove completely", "احذف من الجذور"), () => job("apps.uninstall", { id: r.id }))))) : [loading()])];
 }
 function pageAppx() {
-  const icons = S.cache.appx || {};
-  const make = () => Object.entries(D.appx).filter(([, a]) => matches("appx", a.Content)).map(([id, a]) => check(S.sel.appx, id, picture(icons[id]), two(a.Content, desc(a.Description))));
-  return [head(T("Built-in Windows apps", "تطبيقات ويندوز المدمجة"), "", btn(T("Remove", "احذف"), () => job("appx.remove", { ids: [...S.sel.appx] }), true, "delete_sweep"),
-    btn(T("Reinstall", "رجّعها"), () => job("appx.install", { ids: [...S.sel.appx] })), btn(T("Recommended", "المقترح"), () => { S.sel.appx = new Set(D.preset.AppxDefault || []); redraw("appx"); }),
-    btn(T("Select all", "حدد الكل"), () => { S.sel.appx = new Set(Object.keys(D.appx)); redraw("appx"); }), btn(T("Clear", "مسح التحديد"), () => { S.sel.appx.clear(); redraw("appx"); })),
+  const data = S.cache.appx;
+  const title = T("Built-in Windows apps", "تطبيقات ويندوز المدمجة");
+  if (!data) return [head(title, ""), loading()];
+  const all = Object.entries(D.appx), has = (id) => !!data.installed[id];
+  const here = S.appxTab !== "gone";
+  const shown = () => all.filter(([id, a]) => has(id) === here && matches("appx", a.Content));
+  const tab = (value, label, count) => btn(label + " (" + count + ")", () => { S.appxTab = value; S.sel.appx.clear(); redraw("appx"); }, (value === "gone") !== here);
+  const present = all.filter(([id]) => has(id)).length;
+  const make = () => [grid("grid-cols-2 xl:grid-cols-3", shown().map(([id, a]) => check(S.sel.appx, id,
+    data.icons[id] ? el("span", { class: "chip" }, picture(data.icons[id])) : chip((APPX[id] || ["apps"])[0]),
+    two(a.Content, S.lang === "ar" && APPX[id] ? APPX[id][1] : desc(a.Description)))))];
+  const picked = () => ({ ids: [...S.sel.appx] });
+  return [head(title, here ? T("These are on your PC.", "هدول موجودين على جهازك.") : T("These are not on your PC.", "هدول مش موجودين على جهازك."),
+    here ? btn(T("Remove", "احذف"), () => job("appx.remove", picked(), () => query("appx.list")), true, "delete_sweep")
+      : btn(T("Reinstall", "رجّعها"), () => job("appx.install", picked(), () => query("appx.list")), true, "install_desktop"),
+    here ? btn(T("Recommended", "المقترح"), () => { S.sel.appx = new Set((D.preset.AppxDefault || []).filter(has)); redraw("appx"); }) : null,
+    btn(T("Select all", "حدد الكل"), () => { S.sel.appx = new Set(shown().map(([id]) => id)); redraw("appx"); }),
+    btn(T("Clear", "مسح التحديد"), () => { S.sel.appx.clear(); redraw("appx"); })),
+    el("div", { class: "flex gap-2 mb-3" }, tab("here", T("Installed", "الموجودة"), present), tab("gone", T("Removed", "المحذوفة"), all.length - present)),
     ...listPage("appx", make)];
 }
 function pageStorage() {
@@ -377,9 +398,9 @@ function pageProfiles() {
 }
 function pageFeatures() {
   const toInstall = featureItems("Features").filter(([, v]) => v.Type !== "Button");
-  const section = (title, items) => [el("h2", { class: "font-semibold mt-5 mb-2" }, title), grid("grid-cols-2 xl:grid-cols-3", items.map(([id, v]) => action("settings", tr(v.Content), desc(v.Description), () => job("feature", { id }))))];
+  const section = (title, items) => [el("h2", { class: "font-semibold mt-5 mb-2" }, title), grid("grid-cols-2 xl:grid-cols-3", items.map(([id, v]) => action(picFor(v.Content), tr(v.Content), desc(v.Description), () => job("feature", { id }))))];
   return [head(T("Windows features", "ميزات ويندوز"), "", btn(T("Install selected", "ثبّت المحدد"), () => job("features.install", { ids: [...S.sel.features] }), true)),
-    grid("grid-cols-1 xl:grid-cols-2", toInstall.map(([id, v]) => check(S.sel.features, id, two(tr(v.Content), desc(v.Description))))),
+    grid("grid-cols-1 xl:grid-cols-2", toInstall.map(([id, v]) => check(S.sel.features, id, chip(picFor(v.Content)), two(tr(v.Content), desc(v.Description))))),
     section(tr("Legacy Windows Panels"), featureItems("Legacy Windows Panels")), section(tr("Remote Access"), featureItems("Remote Access"))];
 }
 function pageUpdates() {

@@ -28,7 +28,7 @@ try:
         page.on("pageerror", lambda e: say(f"page error: {e}"))
         time.sleep(20)
         page.screenshot(path=str(res / "home.png"))
-        for name in ["tasks", "uninstall", "appx", "game", "tweaks", "install", "cleanup"]:
+        for name in ["features", "tasks", "uninstall", "appx", "game", "tweaks", "install", "cleanup"]:
             page.click(f'#nav button[data-page="{name}"]'); time.sleep(12)
             page.screenshot(path=str(res / f"{name}.png"))
             say(f"{name}: {page.inner_text('#page')[:300]!r}")
@@ -43,6 +43,9 @@ try:
         page.click('#nav button[data-page="storage"]'); time.sleep(1)
         page.click('#page button:has-text("افحص")'); time.sleep(20)
         page.screenshot(path=str(res / "storage.png"))
+        page.click('#nav button[data-page="appx"]'); time.sleep(8)
+        page.click('#page button:has-text("المحذوفة")'); time.sleep(1)
+        page.screenshot(path=str(res / "appx_removed.png"))
         page.click('#lang'); time.sleep(2); page.screenshot(path=str(res / "english.png"))
         say("log panel: " + page.inner_text("#log")[-3000:])
 except Exception as e:

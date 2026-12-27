@@ -209,7 +209,7 @@ function Invoke-NoxCommand {
         "envreport" { Invoke-WPFExportEnvironmentReport }
         "isodownload" { Start-Process "https://www.microsoft.com/software-download/windows11" }
         "security" { Invoke-NoxSecurity -Mode $c.mode }
-        "drivers" { Invoke-NoxDrivers -Install:([bool]$c.install) }
+        "drivers" { if (Enable-NoxUpdateService) { Invoke-NoxDrivers -Install:([bool]$c.install) } }
         "game" { if ($c.on) { Enable-NoxGameMode } else { Disable-NoxGameMode } }
         "game.status" { Send-Nox @{ t = "game"; on = [bool](Test-Path -LiteralPath (Get-NoxBackupPath)) } }
         "startup.list" {
@@ -330,6 +330,17 @@ function Invoke-NoxCommand {
 }
 
 # ---------------------------------------------------------------- start
+# Driver search goes through Windows Update, which some "debloat" tools switch off
+function Enable-NoxUpdateService {
+    $off = @(Get-CimInstance Win32_Service -Filter "Name='wuauserv' OR Name='BITS'" | Where-Object StartMode -eq "Disabled")
+    if (-not $off.Count) { return $true }
+    if ((Show-WinUtilMessage -Button "YesNo" -Message (Get-NoxText "Windows Update is switched off on this PC, and drivers come from it. Switch it on?" "خدمة Windows Update معطّلة بجهازك، والتعريفات بتيجي منها. نشغّلها؟")) -ne "Yes") { return $false }
+    foreach ($service in $off) { Set-Service -Name $service.Name -StartupType Manual -ErrorAction Stop }
+    Start-Service -Name wuauserv -ErrorAction Stop
+    Add-NoxReport (Get-NoxText "Windows Update is on again." "رجّعنا شغّلنا خدمة Windows Update.")
+    $true
+}
+
 function Start-NoxEngine {
     [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
     $global:OutputEncoding = [Console]::OutputEncoding

@@ -40,3 +40,6 @@
 /* no animation while the game mode is on, the window is hidden, or the person asked for less motion */
 body.still *, body.still *::before, body.still *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* each log line takes its own direction, so Arabic and English lines both read correctly */
+#log { unicode-bidi: plaintext; text-align: start; font-family: "Source Code Pro", "IBM Plex Sans Arabic", monospace; }

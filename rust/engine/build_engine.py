@@ -6,6 +6,7 @@ parts = [pathlib.Path(f).read_text(encoding="utf-8-sig") for f in sorted(glob.gl
 parts.append((root / "engine" / "uninstall.ps1").read_text(encoding="utf-8-sig"))
 parts.append((root / "engine" / "extra.ps1").read_text(encoding="utf-8-sig"))
 parts.append((root / "engine" / "games.ps1").read_text(encoding="utf-8-sig"))
+parts.append((root / "engine" / "sensors.ps1").read_text(encoding="utf-8-sig"))
 parts.append((root / "engine" / "shim.ps1").read_text(encoding="utf-8-sig"))
 b64 = lambda p: base64.b64encode(p.read_text(encoding="utf-8-sig").encode()).decode()
 parts.append("$script:noxConfigs = @{}")

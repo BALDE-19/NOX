@@ -230,6 +230,8 @@ function Invoke-NoxCommand {
         "startup.remove" { Remove-NoxStartup "$($c.id)" }
         "startup.open" { $entry = Get-NoxStartupItems | Where-Object { "$($_.Approved)|$($_.Name)" -eq $c.id } | Select-Object -First 1; if ($entry) { Show-NoxInFolder (Get-NoxCommandPath $entry.Command) } }
         "apps.open" { $entry = Get-NoxInstalledApps | Where-Object { $_.PSPath -eq $c.id } | Select-Object -First 1; if ($entry) { $where = Get-NoxFullPath "$($entry.InstallLocation)"; if (-not $where) { $where = Get-NoxAppIconPath $entry }; Show-NoxInFolder $where } }
+        "temps.read" { Send-NoxTemperatures }
+        "temps.enable" { Enable-NoxSensors }
         "tasks.list" {
             $rows = @(Get-Process | Sort-Object WorkingSet64 -Descending | ForEach-Object { @{ id = $_.Id; name = $_.ProcessName; mb = [int]($_.WorkingSet64 / 1MB); protected = (Test-NoxProtectedProcess -Name $_.ProcessName -Id $_.Id); icon = (Get-NoxIconData $_.Path) } })
             Send-Nox @{ t = "tasks"; rows = $rows }

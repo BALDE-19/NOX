@@ -19,6 +19,7 @@ jobs:
           python rust/engine/build_engine.py
           sc.exe config wuauserv start= disabled
           sc.exe stop wuauserv || true
+          python ci/probe.py || true
           python ci/engine_test.py || true
       - name: The app itself
         shell: bash

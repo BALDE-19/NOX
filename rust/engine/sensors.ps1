@@ -96,7 +96,7 @@ function Enable-NoxSensors {
     if (-not (Test-NoxSensorFiles)) { Install-NoxSensorFiles }
     if (-not (Test-NoxPawnIO)) {
         Step-WinUtilJob -Status (Get-NoxText "Installing the PawnIO driver..." "عم نثبّت تعريف PawnIO...")
-        & winget.exe install --id namazso.PawnIO --exact --silent --accept-package-agreements --accept-source-agreements --disable-interactivity | Out-Host
+        & winget.exe install --id namazso.PawnIO --exact --source winget --silent --accept-package-agreements --accept-source-agreements --disable-interactivity | Out-Host
         if (-not (Test-NoxPawnIO)) { throw (Get-NoxText "The driver was not installed. Install PawnIO from pawnio.eu and try again." "التعريف ما تثبّت. ثبّت PawnIO من pawnio.eu وجرّب كمان مرة.") }
     }
     Add-NoxReport (Get-NoxText "Temperature reading is ready." "قراءة الحرارة جاهزة.")

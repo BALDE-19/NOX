@@ -88,6 +88,7 @@ window.nox = {
       case "advice": S.advice = m; redraw("profiles"); break;
       case "profile": S.profile = m.active; redraw("profiles"); break;
       case "library": S.cache.library = m; redraw("game"); break;
+      case "temps": tempsAsked = 0; S.temps = m; if (S.page === "home") { redraw("home"); } break;
       case "space": S.cache.space = m.rows; redraw("storage"); break;
       case "tweaks": S.cache.tweaks = m; redraw("tweaks"); break;
       case "appx": S.cache.appx = m; redraw("appx"); break;
@@ -178,10 +179,36 @@ function liveUpdate() {
   }
   setRing("cpu", L.cpu); setText("cpuFootR", s.CpuCores || "-");
   setRing("gpu", L.gpu != null ? L.gpu : s.GpuUse); setText("gpuFootR", L.gpuTemp != null ? L.gpuTemp + " °C" : "-");
+  showTemps();
   setText("netBig", "↓ " + rate(L.down)); setText("netSmall", "↑ " + rate(L.up));
   setRing("net", null); setText("netPct", L.connected ? "ON" : "OFF");
   setText("netFootR", S.showIp ? L.ip || "-" : "••••••••");
   if (L.uptime != null) setText("uptime", Math.floor(L.uptime / 3600) + T("h ", " س ") + Math.floor((L.uptime % 3600) / 60) + T("m", " د"));
+}
+const degrees = (t) => (t == null ? "-" : ltr(t + " °C"));
+function showTemps() {
+  const t = S.temps || {}, gpu = t.gpu != null ? t.gpu : S.live.gpuTemp;
+  for (const [id, value] of [["tempCpu", t.cpu], ["tempGpu", gpu]]) {
+    setText(id, degrees(value));
+    const note = $(id + "Note");
+    if (note) note.textContent = value == null ? "" : value >= 85 ? T("Hot", "حامي") : value >= 70 ? T("Warm", "دافي") : T("Normal", "طبيعي");
+  }
+}
+// asks only while the dashboard is in front, and never twice before an answer
+let tempsAsked = 0;
+setInterval(() => {
+  const state = S.temps && S.temps.state;
+  if (S.page !== "home" || document.hidden || document.body.classList.contains("away") || state === "missing" || Date.now() - tempsAsked < 20000) return;
+  tempsAsked = Date.now();
+  query("temps.read");
+}, 4000);
+function tempCard() {
+  const state = S.temps && S.temps.state;
+  const one = (id, label) => el("div", { class: "flex-1 text-center" }, el("p", { class: "muted" }, label), el("p", { id, class: "text-3xl font-bold my-1" }, "-"), el("p", { id: id + "Note", class: "muted" }));
+  return el("section", { class: "card mb-4" },
+    el("div", { class: "flex flex-wrap items-center gap-3 mb-2" }, chip("device_thermostat"), el("h2", { class: "font-semibold me-auto" }, T("Temperatures", "الحرارة")),
+      state === "missing" || state === "nodriver" ? btn(T("Enable processor temperature", "شغّل قراءة حرارة المعالج"), () => job("temps.enable"), true) : null),
+    el("div", { class: "flex gap-4" }, one("tempCpu", T("Processor", "المعالج")), one("tempGpu", T("Graphics card", "كرت الشاشة"))));
 }
 function pageHome() {
   const s = S.stat || {};
@@ -209,7 +236,7 @@ function pageHome() {
     if ($("netFootL")) $("netFootL").replaceChildren(el("button", { type: "button", class: "hover:text-white underline", onclick: () => { S.showIp = !S.showIp; liveUpdate(); } }, T("Show / hide IP", "إظهار / إخفاء IP")));
     liveUpdate();
   });
-  return [banner, cards];
+  return [banner, tempCard(), cards];
 }
 
 // ------------------------------------------------------------------ pages

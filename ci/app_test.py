@@ -17,10 +17,13 @@ try:
             try: browser = p.chromium.connect_over_cdp("http://127.0.0.1:9222"); break
             except Exception: pass
         if not browser: raise RuntimeError("could not attach to the window")
-        for _ in range(30):
-            if browser.contexts and browser.contexts[0].pages: break
+        pages = []
+        for _ in range(90):
+            pages = [pg for c in browser.contexts for pg in c.pages]
+            if pages: break
             time.sleep(1)
-        page = browser.contexts[0].pages[0]
+            browser = p.chromium.connect_over_cdp("http://127.0.0.1:9222")
+        page = pages[0]
         page.wait_for_selector('#nav button[data-page="tasks"]')
         page.on("pageerror", lambda e: say(f"page error: {e}"))
         time.sleep(20)

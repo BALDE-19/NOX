@@ -152,5 +152,17 @@ say("SENSOR FILES: " + " ".join(r.stdout.split()) + r.stderr)
 say("DEFENDER: " + json.dumps(got(run({"cmd": "defender.status"}), "defender")))
 say("DEFENDER OFF/RESTART: " + json.dumps(got(run({"cmd": "defender.toggle", "on": False, "restart": True}), "defender")))
 say("DEFENDER ON: " + json.dumps(got(run({"cmd": "defender.toggle", "on": True}), "defender")))
+say("DEFENDER OFF/PERMANENT: " + json.dumps(got(run({"cmd": "defender.toggle", "on": False, "permanent": True}), "defender")))
+r = subprocess.run([exe, "-NoProfile", "-Command",
+    "(Get-ItemProperty 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows Defender' -EA SilentlyContinue).DisableAntiSpyware; "
+    "(schtasks.exe /Query /TN '\\Microsoft\\Windows\\Windows Defender\\Windows Defender Scheduled Scan' /V /FO LIST | Select-String 'Scheduled Task State')"],
+    capture_output=True, text=True)
+say("PERMANENT REGISTRY+TASK: " + r.stdout.strip() + r.stderr.strip())
+say("DEFENDER ON AGAIN: " + json.dumps(got(run({"cmd": "defender.toggle", "on": True}), "defender")))
+r = subprocess.run([exe, "-NoProfile", "-Command",
+    "(Get-ItemProperty 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows Defender' -EA SilentlyContinue).DisableAntiSpyware; "
+    "(schtasks.exe /Query /TN '\\Microsoft\\Windows\\Windows Defender\\Windows Defender Scheduled Scan' /V /FO LIST | Select-String 'Scheduled Task State')"],
+    capture_output=True, text=True)
+say("PERMANENT CLEARED: " + r.stdout.strip() + r.stderr.strip())
 say(f"FAILED: {bad}")
 p.kill()

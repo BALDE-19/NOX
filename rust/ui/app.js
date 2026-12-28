@@ -255,13 +255,16 @@ function defenderCard() {
   const d = S.defender2;
   if (!d) return el("p", { class: "muted mb-4" }, loading().textContent);
   if (!d.known) return el("p", { class: "muted mb-4" }, T("Microsoft Defender is not on this PC.", "Microsoft Defender مش موجود على جهازك."));
-  const toggle = (on, restart) => job("defender.toggle", { on, restart }, () => query("defender.status"));
+  const toggle = (on, restart, permanent) => job("defender.toggle", { on, restart, permanent }, () => query("defender.status"));
+  const state = d.permanent ? T("(off completely)", "(مطفية تماماً)") : d.on ? T("(on)", "(شغالة)") : T("(off)", "(مطفية)");
   const info = el("div", { class: "me-auto" },
-    el("p", { class: "font-semibold" }, T("Real-time protection", "الحماية الفورية"), "  ", d.on ? T("(on)", "(شغالة)") : T("(off)", "(مطفية)")),
+    el("p", { class: "font-semibold" }, T("Real-time protection", "الحماية الفورية"), "  ", state),
     el("p", { class: "muted" }, d.tamper ? T("Tamper Protection is on: turning it off from here is blocked.", "Tamper Protection شغالة: تطفيتها من هون محظور.") : T("Switch it off only for a program that needs it, and remember to turn it back on.", "طفّيها بس لبرنامج محتاج هيك، وما تنسى ترجعها.")));
-  const action = d.on
-    ? [btn(T("Turn off until restart", "أطفي لحد إعادة التشغيل"), () => toggle(false, true)), btn(T("Turn off", "أطفي"), () => toggle(false, false))]
-    : btn(T("Turn on", "شغّل"), () => toggle(true, false), true);
+  const action = (d.on && !d.permanent)
+    ? [btn(T("Turn off until restart", "أطفي لحد إعادة التشغيل"), () => toggle(false, true, false)),
+       btn(T("Turn off", "أطفي"), () => toggle(false, false, false)),
+       btn(T("Turn off completely", "أطفي تماماً"), () => toggle(false, false, true))]
+    : btn(T("Turn on", "شغّل"), () => toggle(true, false, false), true);
   return el("div", { class: "card mb-4 flex flex-wrap items-center gap-3" }, chip(d.on ? "security" : "gpp_maybe"), info, action);
 }
 function pageRepair() {

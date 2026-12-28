@@ -158,16 +158,47 @@ function Invoke-NoxSecurity {
 }
 
 # ---------------------------------------------------------------- commands
+$script:noxDefenderPolicy = "HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender"
+$script:noxDefenderTasks = @(
+    "\Microsoft\Windows\Windows Defender\Windows Defender Cache Maintenance"
+    "\Microsoft\Windows\Windows Defender\Windows Defender Cleanup"
+    "\Microsoft\Windows\Windows Defender\Windows Defender Scheduled Scan"
+    "\Microsoft\Windows\Windows Defender\Windows Defender Verification"
+)
+
+function Test-NoxDefenderPermanent {
+    $key = Get-ItemProperty -LiteralPath $script:noxDefenderPolicy -ErrorAction SilentlyContinue
+    [bool]($key -and $key.DisableAntiSpyware -eq 1)
+}
+
 function Get-NoxDefenderState {
     try {
         $status = Get-MpComputerStatus -ErrorAction Stop
-        [pscustomobject]@{ Known = $true; On = [bool]$status.RealTimeProtectionEnabled; Tamper = [bool]$status.IsTamperProtected }
-    } catch { [pscustomobject]@{ Known = $false; On = $false; Tamper = $false } }
+        [pscustomobject]@{ Known = $true; On = [bool]$status.RealTimeProtectionEnabled; Tamper = [bool]$status.IsTamperProtected; Permanent = (Test-NoxDefenderPermanent) }
+    } catch { [pscustomobject]@{ Known = $false; On = $false; Tamper = $false; Permanent = $false } }
 }
 
 function Send-NoxDefender {
     $state = Get-NoxDefenderState
-    Send-Nox @{ t = "defender"; known = $state.Known; on = $state.On; tamper = $state.Tamper }
+    Send-Nox @{ t = "defender"; known = $state.Known; on = $state.On; tamper = $state.Tamper; permanent = $state.Permanent }
+}
+
+# What a tool such as Defender Control does on top of Set-MpPreference: a Group Policy value that
+# tells Windows Defender to stay off across restarts, and the maintenance tasks turned off so they
+# do not start it back up. None of this works, by Microsoft's own design, while Tamper Protection
+# is on - this still only changes what Tamper Protection already allows to be changed.
+function Set-NoxDefenderPermanent {
+    param([bool]$Off)
+    if ($Off) {
+        New-Item -LiteralPath $script:noxDefenderPolicy -Force | Out-Null
+        New-ItemProperty -LiteralPath $script:noxDefenderPolicy -Name DisableAntiSpyware -PropertyType DWord -Value 1 -Force | Out-Null
+        New-ItemProperty -LiteralPath $script:noxDefenderPolicy -Name DisableAntiVirus -PropertyType DWord -Value 1 -Force | Out-Null
+        foreach ($task in $script:noxDefenderTasks) { & schtasks.exe /Change /TN $task /Disable 2>$null | Out-Null }
+    } else {
+        Remove-ItemProperty -LiteralPath $script:noxDefenderPolicy -Name DisableAntiSpyware -ErrorAction SilentlyContinue
+        Remove-ItemProperty -LiteralPath $script:noxDefenderPolicy -Name DisableAntiVirus -ErrorAction SilentlyContinue
+        foreach ($task in $script:noxDefenderTasks) { & schtasks.exe /Change /TN $task /Enable 2>$null | Out-Null }
+    }
 }
 
 # Turning protection off is something a lot of programs misuse. NOX only ever turns it back on
@@ -176,7 +207,7 @@ function Send-NoxDefender {
 # designed it so that no program (this one included) can silently defeat it, so NOX cannot turn
 # it off and says so instead of trying to find a way around a user-safety feature.
 function Set-NoxDefenderState {
-    param([bool]$On, [switch]$OneRestart)
+    param([bool]$On, [switch]$OneRestart, [switch]$Permanent)
     $state = Get-NoxDefenderState
     if (-not $state.Known) { throw (Get-NoxText "Microsoft Defender is not available." "Microsoft Defender غير متوفر على الجهاز.") }
     if (-not $On -and $state.Tamper) {
@@ -185,13 +216,19 @@ function Set-NoxDefenderState {
         return
     }
     if (-not $On) {
-        $ask = if ($OneRestart) { Get-NoxText "Turn protection off until the next restart, for one program that needs it? NOX turns it back on by itself after." "نطفي الحماية لحد أول إعادة تشغيل، لبرنامج واحد محتاج هيك؟ NOX بيرجعها شغالة لحاله بعدها." }
+        $ask = if ($Permanent) { Get-NoxText "Turn Defender off completely, the way Defender Control does? It stays off across restarts too, until you turn it back on from this same page. Your PC stays exposed the whole time." "نطفي Defender تماماً، متل أداة Defender Control؟ بتضل مطفية حتى بعد إعادة التشغيل، لحد ما ترجعها من هاي الصفحة. جهازك بيضل مكشوف طول هالوقت." }
+               elseif ($OneRestart) { Get-NoxText "Turn protection off until the next restart, for one program that needs it? NOX turns it back on by itself after." "نطفي الحماية لحد أول إعادة تشغيل، لبرنامج واحد محتاج هيك؟ NOX بيرجعها شغالة لحاله بعدها." }
                else { Get-NoxText "Turn off real-time protection? Your PC stays exposed until you turn it back on." "نطفي الحماية الفورية؟ جهازك بيضل مكشوف لحد ما ترجعها." }
         if ((Show-WinUtilMessage -Button "YesNo" -Message $ask) -ne "Yes") { Send-NoxDefender; return }
     }
     try { Set-MpPreference -DisableRealtimeMonitoring (-not $On) -ErrorAction Stop }
     catch { Add-NoxReport "$($_.Exception.Message)"; Send-NoxDefender; return }
-    if (-not $On -and $OneRestart) {
+    # going back to "on" or to a lighter kind of "off" always clears a previous permanent disable
+    if ($state.Permanent -and ($On -or -not $Permanent)) { Set-NoxDefenderPermanent -Off:$false }
+    if (-not $On -and $Permanent) {
+        Set-NoxDefenderPermanent -Off:$true
+        Add-NoxReport (Get-NoxText "Defender is off, including after a restart. Come back here to turn it on again." "Defender مطفية، حتى بعد إعادة التشغيل. ارجع لهون لما تحب ترجعها.")
+    } elseif (-not $On -and $OneRestart) {
         # schtasks.exe is used instead of the ScheduledTasks module: Register-ScheduledTask with an
         # -AtLogOn trigger can write a task XML that Task Scheduler itself then rejects as invalid
         # (seen on some Windows builds), while schtasks.exe's own XML is always accepted.
@@ -281,7 +318,7 @@ function Invoke-NoxCommand {
         "temps.read" { Send-NoxTemperatures }
         "temps.enable" { Enable-NoxSensors }
         "defender.status" { Send-NoxDefender }
-        "defender.toggle" { Set-NoxDefenderState -On ([bool]$c.on) -OneRestart:([bool]$c.restart) }
+        "defender.toggle" { Set-NoxDefenderState -On ([bool]$c.on) -OneRestart:([bool]$c.restart) -Permanent:([bool]$c.permanent) }
         "tasks.list" {
             $rows = @(Get-Process | Sort-Object WorkingSet64 -Descending | ForEach-Object { @{ id = $_.Id; name = $_.ProcessName; mb = [int]($_.WorkingSet64 / 1MB); protected = (Test-NoxProtectedProcess -Name $_.ProcessName -Id $_.Id); icon = (Get-NoxIconData $_.Path) } })
             Send-Nox @{ t = "tasks"; rows = $rows }

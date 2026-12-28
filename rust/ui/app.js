@@ -256,13 +256,13 @@ function defenderCard() {
   if (!d) return el("p", { class: "muted mb-4" }, loading().textContent);
   if (!d.known) return el("p", { class: "muted mb-4" }, T("Microsoft Defender is not on this PC.", "Microsoft Defender مش موجود على جهازك."));
   const toggle = (on, restart) => job("defender.toggle", { on, restart }, () => query("defender.status"));
-  return el("div", { class: "card mb-4 flex flex-wrap items-center gap-3" },
-    chip(d.on ? "security" : "gpp_maybe"),
-    el("div", { class: "me-auto" }, el("p", { class: "font-semibold" }, T("Real-time protection", "الحماية الفورية"), "  ", d.on ? T("(on)", "(شغالة)") : T("(off)", "(مطفية)")),
-      el("p", { class: "muted" }, d.tamper ? T("Tamper Protection is on: turning it off from here is blocked.", "Tamper Protection شغالة: تطفيتها من هون محظور.") : T("Switch it off only for a program that needs it, and remember to turn it back on.", "طفّيها بس لبرنامج محتاج هيك، وما تنسى ترجعها.")),
-      el("p", { id: "defTag", class: "text-sm mt-1" }),
-    d.on ? [btn(T("Turn off until restart", "أطفي لحد إعادة التشغيل"), () => toggle(false, true)), btn(T("Turn off", "أطفي"), () => toggle(false, false))]
-      : btn(T("Turn on", "شغّل"), () => toggle(true, false), true));
+  const info = el("div", { class: "me-auto" },
+    el("p", { class: "font-semibold" }, T("Real-time protection", "الحماية الفورية"), "  ", d.on ? T("(on)", "(شغالة)") : T("(off)", "(مطفية)")),
+    el("p", { class: "muted" }, d.tamper ? T("Tamper Protection is on: turning it off from here is blocked.", "Tamper Protection شغالة: تطفيتها من هون محظور.") : T("Switch it off only for a program that needs it, and remember to turn it back on.", "طفّيها بس لبرنامج محتاج هيك، وما تنسى ترجعها.")));
+  const action = d.on
+    ? [btn(T("Turn off until restart", "أطفي لحد إعادة التشغيل"), () => toggle(false, true)), btn(T("Turn off", "أطفي"), () => toggle(false, false))]
+    : btn(T("Turn on", "شغّل"), () => toggle(true, false), true);
+  return el("div", { class: "card mb-4 flex flex-wrap items-center gap-3" }, chip(d.on ? "security" : "gpp_maybe"), info, action);
 }
 function pageRepair() {
   const fixes = featureItems("Fixes").filter(([id]) => !["WPFPanelDISM", "WPFFixesNetwork", "WPFFixesUpdate"].includes(id));

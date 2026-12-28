@@ -192,10 +192,14 @@ function Set-NoxDefenderState {
     try { Set-MpPreference -DisableRealtimeMonitoring (-not $On) -ErrorAction Stop }
     catch { Add-NoxReport "$($_.Exception.Message)"; Send-NoxDefender; return }
     if (-not $On -and $OneRestart) {
+        # schtasks.exe is used instead of the ScheduledTasks module: Register-ScheduledTask with an
+        # -AtLogOn trigger can write a task XML that Task Scheduler itself then rejects as invalid
+        # (seen on some Windows builds), while schtasks.exe's own XML is always accepted.
         $task = "NOX-RestoreDefender"
-        $command = "-NoProfile -WindowStyle Hidden -Command `"Set-MpPreference -DisableRealtimeMonitoring `$false`""
-        Register-ScheduledTask -TaskName $task -Force -Action (New-ScheduledTaskAction -Execute "powershell.exe" -Argument $command) -Trigger (New-ScheduledTaskTrigger -AtLogOn) -Settings (New-ScheduledTaskSettingsSet -DeleteExpiredTaskAfter (New-TimeSpan -Minutes 5)) | Out-Null
-        Add-NoxReport (Get-NoxText "Off until the next restart. It turns back on by itself." "مطفية لحد أول إعادة تشغيل. رح ترجع تشتغل لحالها.")
+        $command = '-NoProfile -WindowStyle Hidden -Command "Set-MpPreference -DisableRealtimeMonitoring $false"'
+        & schtasks.exe /Create /TN $task /TR "powershell.exe $command" /SC ONLOGON /RL HIGHEST /F | Out-Null
+        if ($LASTEXITCODE -ne 0) { Add-NoxReport (Get-NoxText "Could not schedule turning it back on automatically. Turn it on yourself from this page after you restart." "ما قدرنا نجدول رجوعها تلقائياً. رجّعها إنت من هاي الصفحة بعد ما تعيد التشغيل.") }
+        else { Add-NoxReport (Get-NoxText "Off until the next restart. It turns back on by itself." "مطفية لحد أول إعادة تشغيل. رح ترجع تشتغل لحالها.") }
     } else {
         Add-NoxReport $(if ($On) { Get-NoxText "Real-time protection is on." "الحماية الفورية شغالة." } else { Get-NoxText "Real-time protection is off." "الحماية الفورية مطفية." })
     }

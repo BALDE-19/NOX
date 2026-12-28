@@ -79,6 +79,8 @@ window.nox = {
         if (S.after) S.after(); S.after = null; break;
       case "static": S.stat = m.data; S.defender = m.defender; redraw("home"); break;
       case "game": S.gameOn = m.on; document.body.classList.toggle("still", m.on); redraw("game"); break;
+      case "overlay": S.overlayOff = m.off; redraw("game"); break;
+      case "scale": S.scaleOn = m.on; redraw("game"); break;
       case "startup": S.cache.startup = m.rows; redraw("game"); break;
       case "tasks": S.cache.tasks = m.rows; redraw("tasks"); break;
       case "apps": S.cache.apps = m.rows; redraw("uninstall"); break;
@@ -359,7 +361,7 @@ addEventListener("blur", closeMenu);
 
 function pageGame() {
   const lib = S.cache.library, rows = S.cache.startup, tab = S.gameTab || "games";
-  const reload = () => { query("startup.list"); query("game.status"); job("game.library"); };
+  const reload = () => { query("startup.list"); query("game.status"); query("overlay.status"); query("scale.status"); job("game.library"); };
   const refresh = () => job("game.library");
   const tabButton = (value, label) => btn(label, () => { S.gameTab = value; redraw("game"); }, tab === value);
   const hero = el("div", { class: "card mb-3" }, el("div", { class: "flex flex-wrap items-center gap-3" },
@@ -368,6 +370,13 @@ function pageGame() {
       el("p", { class: "muted" }, T("Press Play on a game and NOX does the rest.", "اكبس العب على أي لعبة و NOX بيعمل الباقي."))),
     S.gameOn ? btn(T("Turn off (restore)", "أطفي (رجّع إعداداتي)"), () => job("game", { on: false }, reload)) : btn(T("Turn on", "شغّل"), () => job("game", { on: true }, reload), true, "sports_esports")),
     lib ? el("div", { class: "flex flex-wrap gap-2 mt-3" }, lib.checks.map((c) => el("span", { class: "pill" + (c.on ? " on" : "") }, (c.on ? "✓ " : "○ ") + c.name))) : null);
+  const extras = el("div", { class: "card mb-3 flex flex-wrap items-center gap-4" },
+    el("div", { class: "me-auto" }, el("p", { class: "font-semibold" }, T("Hide game overlays", "إخفاء اوفرليهات الألعاب")),
+      el("p", { class: "muted" }, T("Hides the Xbox Game Bar and Discord overlay while you play. Doesn't touch Defender, the firewall or Windows Update.", "بتخفي Xbox Game Bar واوفرلاي Discord وقت اللعب. ما بتلمس Defender ولا الفايروول ولا تحديثات ويندوز."))),
+    btn(S.overlayOff ? T("Show overlays again", "رجّع الاوفرليهات") : T("Hide overlays", "اخفيها"), () => job("overlay.toggle", { off: !S.overlayOff }, reload), !S.overlayOff),
+    el("div", { class: "me-auto" }, el("p", { class: "font-semibold" }, T("Display scale 100%", "مقياس الشاشة 100%")),
+      el("p", { class: "muted" }, T("Some games look or feel off at a scaled display. Needs a sign-out once to fully apply.", "بعض الألعاب بتبين أو بتحس غلط لما الشاشة مقيسة. بدها تسجيل خروج ورجوع مرة وحدة عشان تطبق."))),
+    btn(S.scaleOn ? T("Restore my scale", "رجّع المقياس") : T("Set to 100%", "اضبطها 100%"), () => job("scale.toggle", { on: !S.scaleOn }, reload), !S.scaleOn));
   const tabs = el("div", { class: "flex flex-wrap gap-2 mb-3" }, tabButton("games", T("My games", "ألعابي")), tabButton("apps", T("Background programs", "برامج الخلفية")), tabButton("startup", T("Startup", "بدء التشغيل")),
     el("span", { class: "me-auto" }),
     tab === "games" ? [btn(T("Add a game", "أضف لعبة"), () => job("game.add"), false, "videogame_asset"), btn(T("Refresh", "تحديث"), refresh, false, "refresh")] : null,
@@ -397,7 +406,7 @@ function pageGame() {
         btn(T("Play", "العب"), play, true)), menu);
     })) : el("p", { class: "muted p-4" }, T("No Steam or Epic games found. Press \"Add a game\" and pick its file.", "ما لقينا ألعاب Steam أو Epic. اكبس \"أضف لعبة\" واختار ملفها."))];
   }
-  return [head(T("Game mode", "وضع الألعاب"), ""), hero, tabs, ...body];
+  return [head(T("Game mode", "وضع الألعاب"), ""), hero, extras, tabs, ...body];
 }
 function pageTasks() {
   const rows = S.cache.tasks;
@@ -533,7 +542,7 @@ const PAGES = [
   ["tweaks", "tune", "Tweaks", "التويكات", pageTweaks, () => query("tweaks.state")],
   ["profiles", "radar", "Profiles", "البروفيلات", pageProfiles, () => query("profile.status")],
   ["drivers", "memory", "Drivers", "التعريفات", pageDrivers],
-  ["game", "sports_esports", "Game mode", "وضع الألعاب", pageGame, () => { query("startup.list"); query("game.status"); if (!S.busy) job("game.library"); }],
+  ["game", "sports_esports", "Game mode", "وضع الألعاب", pageGame, () => { query("startup.list"); query("game.status"); query("overlay.status"); query("scale.status"); if (!S.busy) job("game.library"); }],
   ["tasks", "monitor_heart", "Task manager", "مدير المهام", pageTasks, () => query("tasks.list")],
   ["install", "install_desktop", "Install", "تثبيت البرامج", pageInstall],
   ["uninstall", "delete_sweep", "Uninstall", "إزالة البرامج", pageUninstall, () => query("apps.list")],

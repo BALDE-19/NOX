@@ -297,6 +297,10 @@ function Invoke-NoxCommand {
         "drivers" { if (Enable-NoxUpdateService) { Invoke-NoxDrivers -Install:([bool]$c.install) } }
         "game" { if ($c.on) { Enable-NoxGameMode } else { Disable-NoxGameMode } }
         "game.status" { Send-Nox @{ t = "game"; on = [bool](Test-Path -LiteralPath (Get-NoxBackupPath)) } }
+        "overlay.toggle" { Set-NoxOverlayHide -Off:([bool]$c.off); Send-NoxOverlayStatus }
+        "overlay.status" { Send-NoxOverlayStatus }
+        "scale.toggle" { if ($c.on) { Set-NoxDisplayScale100 } else { Restore-NoxDisplayScale }; Send-NoxScaleStatus }
+        "scale.status" { Send-NoxScaleStatus }
         "startup.list" {
             $rows = @(Get-NoxStartupItems | ForEach-Object { @{ id = "$($_.Approved)|$($_.Name)"; name = $_.Name; on = [bool]$_.Enabled; icon = (Get-NoxIconData (Get-NoxCommandPath $_.Command)) } })
             Send-Nox @{ t = "startup"; rows = $rows }

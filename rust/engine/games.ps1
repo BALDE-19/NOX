@@ -182,3 +182,102 @@ function Remove-NoxStartup {
     }
     Add-NoxReport "$(Get-NoxText 'Removed from startup' 'انشال من بدء التشغيل'): $($item.Name)"
 }
+
+# ----------------------------------------------------- hide game overlays while playing (Xbox/Nvidia/AMD/Discord)
+# This only hides the overlay widgets themselves (Win+G bar, GeForce/Radeon overlay, Discord overlay) -
+# it never touches Windows Defender, the firewall, Core Isolation or Windows Update. Those stay on.
+function Get-NoxOverlayBackupPath { Join-Path (Join-Path $env:ProgramData "NOX") "overlay.json" }
+$script:noxOverlayPolicy = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\GameDVR"
+$script:noxOverlayProcs = @("GameBar", "GameBarFTServer", "GameBarPresenceWriter", "NVIDIA Share", "nvsphelper64", "nvsphelper32", "RadeonSoftware", "GameOverlayUI")
+
+function Get-NoxDiscordSettingsFiles {
+    @("discord", "discordptb", "discordcanary") | ForEach-Object {
+        $path = Join-Path $env:APPDATA "$_\settings.json"
+        if (Test-Path -LiteralPath $path) { $path }
+    }
+}
+
+function Set-NoxOverlayHide {
+    param([bool]$Off)
+    $file = Get-NoxOverlayBackupPath
+    $folder = Split-Path -Parent $file
+    if (-not (Test-Path -LiteralPath $folder)) { New-Item -ItemType Directory -Path $folder -Force | Out-Null }
+    if ($Off) {
+        if (-not (Test-Path -LiteralPath $file)) {
+            $old = (Get-ItemProperty -Path $script:noxOverlayPolicy -Name AllowGameDVR -ErrorAction SilentlyContinue).AllowGameDVR
+            $discord = @(Get-NoxDiscordSettingsFiles | ForEach-Object {
+                $text = Get-Content -LiteralPath $_ -Raw -Encoding UTF8
+                @{ Path = $_; Had = ($text -match '"IS_OVERLAY_ENABLED"\s*:\s*(true|false)'); Value = if ($Matches) { $Matches[1] } else { $null } }
+            })
+            @{ AllowGameDVR = $old; Discord = @($discord) } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $file -Encoding UTF8
+        }
+        if (-not (Test-Path -LiteralPath $script:noxOverlayPolicy)) { New-Item -Path $script:noxOverlayPolicy -Force | Out-Null }
+        New-ItemProperty -Path $script:noxOverlayPolicy -Name AllowGameDVR -PropertyType DWord -Value 0 -Force | Out-Null
+        foreach ($settingsFile in Get-NoxDiscordSettingsFiles) {
+            $text = Get-Content -LiteralPath $settingsFile -Raw -Encoding UTF8
+            if ($text -match '"IS_OVERLAY_ENABLED"\s*:\s*(true|false)') {
+                $text = $text -replace '"IS_OVERLAY_ENABLED"\s*:\s*(true|false)', '"IS_OVERLAY_ENABLED": false'
+            } else {
+                $text = $text -replace '^\{', '{"IS_OVERLAY_ENABLED": false, '
+            }
+            Set-Content -LiteralPath $settingsFile -Value $text -Encoding UTF8
+        }
+        foreach ($name in $script:noxOverlayProcs) { Get-Process -Name $name -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue }
+        Add-NoxReport (Get-NoxText "Game overlays hidden (Xbox Game Bar, Discord). Real-time protection and the firewall are untouched." "اوفرليهات الألعاب مخفية (Xbox Game Bar، Discord). الحماية الفورية والفايروول ما انلمسوا.")
+    } else {
+        if (Test-Path -LiteralPath $file) {
+            $backup = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($null -ne $backup.AllowGameDVR) {
+                New-ItemProperty -Path $script:noxOverlayPolicy -Name AllowGameDVR -PropertyType DWord -Value $backup.AllowGameDVR -Force | Out-Null
+            } else {
+                Remove-ItemProperty -Path $script:noxOverlayPolicy -Name AllowGameDVR -ErrorAction SilentlyContinue
+            }
+            foreach ($entry in @($backup.Discord)) {
+                if (-not (Test-Path -LiteralPath $entry.Path)) { continue }
+                $text = Get-Content -LiteralPath $entry.Path -Raw -Encoding UTF8
+                if ($entry.Had) {
+                    $text = $text -replace '"IS_OVERLAY_ENABLED"\s*:\s*(true|false)', "`"IS_OVERLAY_ENABLED`": $($entry.Value)"
+                } else {
+                    $text = $text -replace '\s*"IS_OVERLAY_ENABLED"\s*:\s*(true|false),?\s*', ''
+                }
+                Set-Content -LiteralPath $entry.Path -Value $text -Encoding UTF8
+            }
+            Remove-Item -LiteralPath $file -Force
+        }
+        Add-NoxReport (Get-NoxText "Game overlays restored." "رجّعنا اوفرليهات الألعاب متل ما كانت.")
+    }
+}
+
+function Send-NoxOverlayStatus { Send-Nox @{ t = "overlay"; off = [bool](Test-Path -LiteralPath (Get-NoxOverlayBackupPath)) } }
+
+# ------------------------------------------------------------------------- set display scale to 100% for playing
+function Get-NoxScaleBackupPath { Join-Path (Join-Path $env:ProgramData "NOX") "scale.json" }
+$script:noxScalePath = "HKCU:\Control Panel\Desktop\WindowMetrics"
+
+function Set-NoxDisplayScale100 {
+    $file = Get-NoxScaleBackupPath
+    $folder = Split-Path -Parent $file
+    if (-not (Test-Path -LiteralPath $folder)) { New-Item -ItemType Directory -Path $folder -Force | Out-Null }
+    if (-not (Test-Path -LiteralPath $file)) {
+        $old = (Get-ItemProperty -Path $script:noxScalePath -Name AppliedDPI -ErrorAction SilentlyContinue).AppliedDPI
+        @{ AppliedDPI = $old } | ConvertTo-Json | Set-Content -LiteralPath $file -Encoding UTF8
+    }
+    if (-not (Test-Path -LiteralPath $script:noxScalePath)) { New-Item -Path $script:noxScalePath -Force | Out-Null }
+    New-ItemProperty -Path $script:noxScalePath -Name AppliedDPI -PropertyType DWord -Value 96 -Force | Out-Null
+    Add-NoxReport (Get-NoxText "Display set to 100%. Sign out and back in once for it to show everywhere." "ضبطنا مقياس الشاشة 100%. سجّل خروج ورجوع مرة وحدة عشان يبين بكل مكان.")
+}
+
+function Restore-NoxDisplayScale {
+    $file = Get-NoxScaleBackupPath
+    if (-not (Test-Path -LiteralPath $file)) { Add-NoxReport (Get-NoxText "Display scale was not changed by NOX." "مقياس الشاشة مش متغيّر من NOX."); return }
+    $backup = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($null -ne $backup.AppliedDPI) {
+        New-ItemProperty -Path $script:noxScalePath -Name AppliedDPI -PropertyType DWord -Value $backup.AppliedDPI -Force | Out-Null
+    } else {
+        Remove-ItemProperty -Path $script:noxScalePath -Name AppliedDPI -ErrorAction SilentlyContinue
+    }
+    Remove-Item -LiteralPath $file -Force
+    Add-NoxReport (Get-NoxText "Display scale restored. Sign out and back in once for it to show." "رجّعنا مقياس الشاشة متل ما كان. سجّل خروج ورجوع مرة وحدة عشان يبين.")
+}
+
+function Send-NoxScaleStatus { Send-Nox @{ t = "scale"; on = [bool](Test-Path -LiteralPath (Get-NoxScaleBackupPath)) } }

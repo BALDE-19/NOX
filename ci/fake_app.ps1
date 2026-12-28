@@ -17,6 +17,7 @@ if ($Mode -eq "make") {
     New-ItemProperty $un -Name UninstallString -Value "`"$pf\uninstall.cmd`"" -Force | Out-Null
     New-ItemProperty $un -Name DisplayIcon -Value "$pf\app.exe,0" -Force | Out-Null
     New-Item "HKCU:\Software\NoxTestApp", "HKLM:\SOFTWARE\NoxTestApp" -Force | Out-Null
+    New-Item -Path $run -Force | Out-Null
     New-ItemProperty $run -Name NoxTestApp -Value "`"$pf\app.exe`" /tray" -Force | Out-Null
     $shell = New-Object -ComObject WScript.Shell
     foreach ($l in $links) { $s = $shell.CreateShortcut($l); $s.TargetPath = "$pf\app.exe"; $s.Save() }

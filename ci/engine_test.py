@@ -81,6 +81,9 @@ app_id = next((r["id"] for r in apps if r["name"] == "NoxTestApp"), None)
 say(f"APP LISTED: {bool(app_id)}")
 rows = got(run({"cmd": "apps.uninstall", "id": app_id}), "leftovers").get("rows", [])
 say("LEFTOVERS FOUND: " + json.dumps([(r["kind"], r["name"]) for r in rows]))
+kinds = {r["kind"] for r in rows}
+for expect in ("folder", "shortcut", "registry", "service", "task", "startup"):
+    if expect not in kinds: bad.append(f"leftovers missing kind: {expect}")
 run({"cmd": "apps.purge", "ids": [r["id"] for r in rows]})
 top = got(run({"cmd": "files.list"}), "files").get("rows", [])
 say("TOP: " + json.dumps([(r["name"], r["mb"], r["keep"]) for r in top]))
@@ -107,6 +110,7 @@ $e="$env:ProgramData\Epic\EpicGamesLauncher\Data\Manifests"; New-Item -ItemType 
 Copy-Item $env:windir\System32\notepad.exe C:\FakeEpic\quest.exe
 @{DisplayName="Fake Quest";AppName="q";InstallLocation="C:\FakeEpic";LaunchExecutable="quest.exe"} | ConvertTo-Json | Set-Content "$e\q.item"
 New-Item -ItemType Directory C:\OwnGame -Force | Out-Null; Copy-Item $env:windir\System32\PING.EXE C:\OwnGame\mygame.exe
+New-Item -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -Force | Out-Null
 New-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -Name NoxStartTest -Value '"C:\OwnGame\mygame.exe"' -Force | Out-Null
 """)
 run({"cmd": "game.add", "path": r"C:\OwnGame\mygame.exe"})
@@ -130,6 +134,7 @@ run({"cmd": "proc.act", "id": pid, "action": "delete"})
 ps("'FILE GONE: ' + (-not (Test-Path C:\\OwnGame\\mygame.exe))")
 starts = got(run({"cmd": "startup.list"}), "startup").get("rows", [])
 sid = next((r["id"] for r in starts if r["name"] == "NoxStartTest"), None)
+if sid is None: bad.append("startup.remove setup (NoxStartTest not found in startup.list)")
 run({"cmd": "startup.remove", "id": sid})
 ps("'STARTUP GONE: ' + (-not (Get-ItemProperty HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run).PSObject.Properties['NoxStartTest'])")
 quest = next((g["id"] for g in lib.get("games", []) if g["name"] == "Fake Shooter"), None)

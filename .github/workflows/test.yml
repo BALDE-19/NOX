@@ -20,7 +20,7 @@ jobs:
           sc.exe config wuauserv start= disabled
           sc.exe stop wuauserv || true
           python ci/engine_test.py || true
-          powershell -NoProfile -ExecutionPolicy Bypass -File ci/trig_test.ps1 || true
+          powershell -NoProfile -ExecutionPolicy Bypass -File ci/trig_test.ps1 > results/trig.txt 2>&1 || true
       - name: The app itself
         shell: bash
         run: |

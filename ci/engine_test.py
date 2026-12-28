@@ -175,6 +175,9 @@ r = subprocess.run([exe, "-NoProfile", "-Command", "Get-ChildItem 'C:\\Program F
 say("SENSOR FILES: " + " ".join(r.stdout.split()) + r.stderr)
 say("DEFENDER: " + json.dumps(got(run({"cmd": "defender.status"}), "defender")))
 say("DEFENDER OFF/RESTART: " + json.dumps(got(run({"cmd": "defender.toggle", "on": False, "restart": True}), "defender")))
+r = subprocess.run(["schtasks.exe", "/Query", "/TN", "NOX-RestoreDefender", "/V", "/FO", "LIST"], capture_output=True, text=True)
+say("RESTORE TASK EXISTS: " + str(r.returncode == 0))
+if r.returncode != 0: bad.append("defender.toggle restart (NOX-RestoreDefender task was not created)")
 say("DEFENDER ON: " + json.dumps(got(run({"cmd": "defender.toggle", "on": True}), "defender")))
 say("DEFENDER OFF/PERMANENT: " + json.dumps(got(run({"cmd": "defender.toggle", "on": False, "permanent": True}), "defender")))
 r = subprocess.run([exe, "-NoProfile", "-Command",

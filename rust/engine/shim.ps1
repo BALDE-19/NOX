@@ -233,7 +233,11 @@ function Set-NoxDefenderState {
         # -AtLogOn trigger can write a task XML that Task Scheduler itself then rejects as invalid
         # (seen on some Windows builds), while schtasks.exe's own XML is always accepted.
         $task = "NOX-RestoreDefender"
-        $command = '-NoProfile -WindowStyle Hidden -Command "Set-MpPreference -DisableRealtimeMonitoring $false"'
+        # No quotes around the -Command text: schtasks.exe's own argument parser mangles a /TR value
+        # that has quotes nested inside quotes (it sees -DisableRealtimeMonitoring as its own option
+        # instead of part of the command). powershell.exe's -Command joins the remaining words into one
+        # script itself, so this works without needing inner quoting at all.
+        $command = "-NoProfile -WindowStyle Hidden -Command Set-MpPreference -DisableRealtimeMonitoring `$false"
         & schtasks.exe /Create /TN $task /TR "powershell.exe $command" /SC ONLOGON /RL HIGHEST /F | Out-Null
         if ($LASTEXITCODE -ne 0) { Add-NoxReport (Get-NoxText "Could not schedule turning it back on automatically. Turn it on yourself from this page after you restart." "ما قدرنا نجدول رجوعها تلقائياً. رجّعها إنت من هاي الصفحة بعد ما تعيد التشغيل.") }
         else { Add-NoxReport (Get-NoxText "Off until the next restart. It turns back on by itself." "مطفية لحد أول إعادة تشغيل. رح ترجع تشتغل لحالها.") }

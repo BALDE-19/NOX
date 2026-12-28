@@ -56,6 +56,8 @@ try:
         page.keyboard.press("Escape")
         page.click('#nav button[data-page="home"]'); time.sleep(8)
         page.screenshot(path=str(res / "temps.png"))
+        page.click('#nav button[data-page="repair"]'); time.sleep(3)
+        page.screenshot(path=str(res / "repair.png"))
         say("home: " + repr(page.inner_text("#page")[:400]))
         page.click('#lang'); time.sleep(2); page.screenshot(path=str(res / "english.png"))
         say("log panel: " + page.inner_text("#log")[-3000:])

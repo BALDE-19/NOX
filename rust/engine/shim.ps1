@@ -190,9 +190,9 @@ function Send-NoxDefender {
 function Set-NoxDefenderPermanent {
     param([bool]$Off)
     if ($Off) {
-        New-Item -LiteralPath $script:noxDefenderPolicy -Force | Out-Null
-        New-ItemProperty -LiteralPath $script:noxDefenderPolicy -Name DisableAntiSpyware -PropertyType DWord -Value 1 -Force | Out-Null
-        New-ItemProperty -LiteralPath $script:noxDefenderPolicy -Name DisableAntiVirus -PropertyType DWord -Value 1 -Force | Out-Null
+        New-Item -Path $script:noxDefenderPolicy -Force | Out-Null
+        New-ItemProperty -Path $script:noxDefenderPolicy -Name DisableAntiSpyware -PropertyType DWord -Value 1 -Force | Out-Null
+        New-ItemProperty -Path $script:noxDefenderPolicy -Name DisableAntiVirus -PropertyType DWord -Value 1 -Force | Out-Null
         foreach ($task in $script:noxDefenderTasks) { & schtasks.exe /Change /TN $task /Disable 2>$null | Out-Null }
     } else {
         Remove-ItemProperty -LiteralPath $script:noxDefenderPolicy -Name DisableAntiSpyware -ErrorAction SilentlyContinue

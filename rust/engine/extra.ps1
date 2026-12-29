@@ -83,41 +83,41 @@ function Invoke-NoxDuplicateScan {
         $root = $env:USERPROFILE.TrimEnd('\')
         $folders = @(@("Documents", "Downloads", "Pictures", "Videos", "Music", "Desktop") | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path -LiteralPath $_ })
         Add-NoxReport (Get-NoxText "Looking for duplicate files (may take a bit)..." "عم ندوّر على ملفات مكررة (ممكن ياخذ شوي)...")
-        $files = New-Object System.Collections.Generic.List[object]
-        foreach ($folder in $folders) {
-            foreach ($item in @(Get-ChildItem -LiteralPath $folder -Recurse -File -Force -ErrorAction SilentlyContinue)) {
-                $isReparse = ([int]$item.Attributes -band [int][IO.FileAttributes]::ReparsePoint) -ne 0
-                if ($item.Length -gt 4KB -and -not $isReparse) { $files.Add($item) }
-            }
-        }
+        $files = @(foreach ($folder in $folders) {
+                foreach ($item in @(Get-ChildItem -LiteralPath $folder -Recurse -File -Force -ErrorAction SilentlyContinue)) {
+                    $isReparse = ([int]$item.Attributes -band [int][IO.FileAttributes]::ReparsePoint) -ne 0
+                    if ($item.Length -gt 4KB -and -not $isReparse) { $item }
+                }
+            })
         $bySize = @($files | Group-Object -Property Length | Where-Object { $_.Count -gt 1 })
         $script:noxDupFiles = @{}
-        $groups = New-Object System.Collections.Generic.List[object]
+        $groupCount = 0
         $sizeTotal = [Math]::Max(1, $bySize.Count)
         $done = 0
-        foreach ($sizeGroup in $bySize) {
-            $done++
-            Step-WinUtilJob -Status (Get-NoxText "Checking same-size files..." "عم نفحص ملفات نفس الحجم...") -Percent ([int](100.0 * $done / $sizeTotal))
-            $byHash = @($sizeGroup.Group | Group-Object -Property { (Get-FileHash -LiteralPath $_.FullName -Algorithm MD5 -ErrorAction SilentlyContinue).Hash } | Where-Object { $_.Name -and $_.Count -gt 1 })
-            foreach ($hashGroup in $byHash) {
-                $items = @($hashGroup.Group | Sort-Object LastWriteTime)
-                $paths = New-Object System.Collections.Generic.List[object]
-                $first = $items[0].FullName
-                foreach ($item in $items) {
-                    $fid = "$($script:noxDupFiles.Count)"
-                    $script:noxDupFiles[$fid] = $item.FullName
-                    $paths.Add(@{ id = $fid; path = $item.FullName; keep = ($item.FullName -eq $first) })
+        $reclaim = [double]0
+        $groups = @(foreach ($sizeGroup in $bySize) {
+                $done++
+                Step-WinUtilJob -Status (Get-NoxText "Checking same-size files..." "عم نفحص ملفات نفس الحجم...") -Percent ([int](100.0 * $done / $sizeTotal))
+                $byHash = @($sizeGroup.Group | Group-Object -Property { (Get-FileHash -LiteralPath $_.FullName -Algorithm MD5 -ErrorAction SilentlyContinue).Hash } | Where-Object { $_.Name -and $_.Count -gt 1 })
+                foreach ($hashGroup in $byHash) {
+                    if ($groupCount -ge 60) { continue }
+                    $items = @($hashGroup.Group | Sort-Object LastWriteTime)
+                    $first = [string]$items[0].FullName
+                    $paths = @(foreach ($item in $items) {
+                            $fid = [string]$script:noxDupFiles.Count
+                            $script:noxDupFiles[$fid] = [string]$item.FullName
+                            @{ id = $fid; path = [string]$item.FullName; keep = [bool]([string]$item.FullName -eq $first) }
+                        })
+                    $mb = [double][Math]::Round([double]$items[0].Length / 1MB, 2)
+                    $copies = [int]$items.Count
+                    $reclaim += $mb * ($copies - 1)
+                    $groupCount++
+                    # "copies", not "count" - a hashtable's own .Count property would shadow a custom key named that
+                    @{ id = [string]($groupCount - 1); mb = $mb; copies = $copies; files = $paths }
                 }
-                # "copies", not "count" - a hashtable's own .Count property would shadow a custom key named that
-                $groups.Add(@{ id = "$($groups.Count)"; mb = [Math]::Round([double]$items[0].Length / 1MB, 2); copies = [int]$items.Count; files = @($paths) })
-                if ($groups.Count -ge 60) { break }
-            }
-            if ($groups.Count -ge 60) { break }
-        }
-        [double]$reclaim = 0
-        foreach ($g in $groups) { $reclaim += [double]$g.mb * ([int]$g.copies - 1) }
-        $reclaimMb = [Math]::Round($reclaim, 1)
-        Send-Nox @{ t = "duplicates"; groups = @($groups); reclaimMb = $reclaimMb }
+            })
+        $reclaimMb = [double][Math]::Round($reclaim, 1)
+        Send-Nox @{ t = "duplicates"; groups = $groups; reclaimMb = $reclaimMb }
     } catch {
         Add-NoxReport "ERROR duplicates: $($_.Exception.GetType().FullName): $($_.Exception.Message) @ line $($_.InvocationInfo.ScriptLineNumber): $($_.InvocationInfo.Line.Trim())"
         Send-Nox @{ t = "duplicates"; groups = @(); reclaimMb = 0 }

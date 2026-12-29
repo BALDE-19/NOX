@@ -108,15 +108,18 @@ function Invoke-NoxDuplicateScan {
                     $script:noxDupFiles[$fid] = $item.FullName
                     $paths.Add(@{ id = $fid; path = $item.FullName; keep = ($item.FullName -eq $first) })
                 }
-                $groups.Add(@{ id = "$($groups.Count)"; mb = [Math]::Round([double]$items[0].Length / 1MB, 2); count = [int]$items.Count; files = @($paths) })
+                # "copies", not "count" - a hashtable's own .Count property would shadow a custom key named that
+                $groups.Add(@{ id = "$($groups.Count)"; mb = [Math]::Round([double]$items[0].Length / 1MB, 2); copies = [int]$items.Count; files = @($paths) })
                 if ($groups.Count -ge 60) { break }
             }
             if ($groups.Count -ge 60) { break }
         }
-        $reclaim = if ($groups.Count) { ($groups | ForEach-Object { [double]$_.mb * ($_.count - 1) } | Measure-Object -Sum).Sum } else { 0 }
-        Send-Nox @{ t = "duplicates"; groups = @($groups); reclaimMb = [Math]::Round([double]$reclaim, 1) }
+        [double]$reclaim = 0
+        foreach ($g in $groups) { $reclaim += [double]$g.mb * ([int]$g.copies - 1) }
+        $reclaimMb = [Math]::Round($reclaim, 1)
+        Send-Nox @{ t = "duplicates"; groups = @($groups); reclaimMb = $reclaimMb }
     } catch {
-        Add-NoxReport "ERROR duplicates: $($_.Exception.Message) @ $($_.InvocationInfo.Line.Trim())"
+        Add-NoxReport "ERROR duplicates: $($_.Exception.GetType().FullName): $($_.Exception.Message) @ line $($_.InvocationInfo.ScriptLineNumber): $($_.InvocationInfo.Line.Trim())"
         Send-Nox @{ t = "duplicates"; groups = @(); reclaimMb = 0 }
     }
 }

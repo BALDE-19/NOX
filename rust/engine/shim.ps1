@@ -358,6 +358,14 @@ function Invoke-NoxCommand {
         "profile.undo" { Invoke-NoxProfileUndo }
         "profile.status" { Send-NoxProfile }
         "profile.scan" { Invoke-NoxAdvice }
+        "report.health" { Invoke-NoxHealthReport $c }
+        "drivers.backup" { Invoke-NoxDriverBackup }
+        "drivers.restore" { Invoke-NoxDriverRestore $c }
+        "drivers.status" { Send-NoxDriverBackupStatus }
+        "duplicates.scan" { Invoke-NoxDuplicateScan }
+        "duplicates.delete" { Invoke-NoxDuplicateDelete $c }
+        "autoclean.status" { Send-NoxAutoCleanStatus }
+        "autoclean.toggle" { Set-NoxAutoClean -On:([bool]$c.on) }
         "space.open" { if (Test-Path -LiteralPath $c.path) { Start-Process -FilePath "explorer.exe" -ArgumentList "/select,`"$($c.path)`"" } }
         "tweaks.state" {
             $toggles = @{}

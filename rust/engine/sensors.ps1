@@ -79,7 +79,7 @@ function Get-NoxTemperature {
     [int][math]::Round($best.Value)
 }
 
-function Send-NoxTemperatures {
+function Get-NoxTemperatureReadings {
     $state = "ok"; $cpu = $null; $gpu = $null
     if (-not (Test-NoxSensorFiles)) { $state = "missing" }
     else {
@@ -88,7 +88,12 @@ function Send-NoxTemperatures {
         $gpu = Get-NoxTemperature @($script:noxComputer.Hardware | Where-Object { "$($_.HardwareType)" -like "Gpu*" }) 'GPU Core'
         if ($null -eq $cpu -and -not (Test-NoxPawnIO)) { $state = "nodriver" }
     }
-    Send-Nox @{ t = "temps"; state = $state; cpu = $cpu; gpu = $gpu }
+    @{ state = $state; cpu = $cpu; gpu = $gpu }
+}
+
+function Send-NoxTemperatures {
+    $r = Get-NoxTemperatureReadings
+    Send-Nox @{ t = "temps"; state = $r.state; cpu = $r.cpu; gpu = $r.gpu }
 }
 
 function Enable-NoxSensors {

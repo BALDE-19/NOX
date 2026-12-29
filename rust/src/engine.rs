@@ -15,6 +15,54 @@ const ENGINE: &str = include_str!("../engine/engine.ps1");
 const BOOT: &str = "[Console]::Error.WriteLine('engine boot, PowerShell ' + $PSVersionTable.PSVersion); $t=[Console]::In.ReadLine(); . ([scriptblock]::Create([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($t))))";
 pub const NO_WINDOW: u32 = 0x0800_0000;
 
+/// A synchronous, windowless run of a single engine command, for the scheduled auto-clean.
+/// No proxy, no event loop: just spawn, wait for "ready", send the command, wait for "done".
+pub fn run_headless(command: &Value, timeout: std::time::Duration) -> Result<Value, String> {
+    let powershell = win::env_path("SystemRoot").join(r"System32\WindowsPowerShell\v1.0\powershell.exe");
+    let mut child = Command::new(powershell)
+        .args(["-NoLogo", "-NoProfile", "-OutputFormat", "Text", "-ExecutionPolicy", "Bypass", "-Command", BOOT])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .creation_flags(NO_WINDOW)
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    let mut stdin = child.stdin.take().expect("piped");
+    writeln!(stdin, "{}", STANDARD.encode(ENGINE)).and_then(|_| stdin.flush()).map_err(|e| e.to_string())?;
+
+    let out = child.stdout.take().expect("piped");
+    let (tx, rx) = channel::<Value>();
+    std::thread::spawn(move || {
+        read_lines(out, |line| {
+            if let Some(message) = line.strip_prefix('\u{1e}').and_then(|protocol| serde_json::from_str::<Value>(protocol).ok()) {
+                let _ = tx.send(message);
+            }
+        });
+    });
+
+    let deadline = std::time::Instant::now() + timeout;
+    let wait_for = |rx: &std::sync::mpsc::Receiver<Value>, want: &str| -> Result<Value, String> {
+        loop {
+            let left = deadline.saturating_duration_since(std::time::Instant::now());
+            if left.is_zero() {
+                return Err("timed out".into());
+            }
+            match rx.recv_timeout(left) {
+                Ok(message) if message["t"] == want => return Ok(message),
+                Ok(_) => continue,
+                Err(_) => return Err("the engine stopped answering".into()),
+            }
+        }
+    };
+    let result = (|| {
+        wait_for(&rx, "ready")?;
+        writeln!(stdin, "{}", STANDARD.encode(command.to_string())).and_then(|_| stdin.flush()).map_err(|e| e.to_string())?;
+        wait_for(&rx, "done")
+    })();
+    let _ = child.kill();
+    result
+}
+
 pub struct Worker {
     name: char,
     proxy: EventLoopProxy<UserEvent>,

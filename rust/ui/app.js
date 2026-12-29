@@ -3,7 +3,7 @@
 const D = window.NOX_DATA;               // configs, translations and icons, generated at build time
 const $ = (id) => document.getElementById(id);
 const S = { lang: D.lang === "en" ? "en" : "ar", page: "home", manager: "Winget", busy: false, live: {}, stat: null, defender: null,
-  sel: { apps: new Set(), tweaks: new Set(), appx: new Set(), features: new Set(), clean: new Set(["Temp", "Update", "Reports", "Thumbs", "Shader"]), tasks: new Set(), files: new Set(), bg: new Set() },
+  sel: { apps: new Set(), tweaks: new Set(), appx: new Set(), features: new Set(), clean: new Set(["Temp", "Update", "Reports", "Thumbs", "Shader"]), tasks: new Set(), files: new Set(), bg: new Set(), dup: new Set() },
   cache: {}, filter: {}, log: [], junk: "", gameOn: false, iso: null, showIp: false };
 
 const T = (en, ar) => (S.lang === "en" ? en : ar);
@@ -92,6 +92,9 @@ window.nox = {
       case "library": S.cache.library = m; redraw("game"); break;
       case "temps": tempsAsked = 0; S.temps = m; if (S.page === "home") { redraw("home"); } break;
       case "defender": S.defender2 = m; S.defender = m.on; if (S.page === "repair") redraw("repair"); break;
+      case "driverbackup": S.driverBackup = m; if (S.page === "repair") redraw("repair"); break;
+      case "duplicates": S.dup = m; S.sel.dup = new Set(m.groups.flatMap((g) => g.files.filter((f) => !f.keep).map((f) => f.id))); redraw("storage"); break;
+      case "autoclean": S.autoClean = m; if (S.page === "cleanup") redraw("cleanup"); break;
       case "space": S.cache.space = m.rows; redraw("storage"); break;
       case "tweaks": S.cache.tweaks = m; redraw("tweaks"); break;
       case "appx": S.cache.appx = m; redraw("appx"); break;
@@ -250,6 +253,10 @@ function pageCleanup() {
   return [head(T("Cleanup", "التنظيف"), T("Scan shows the size first.", "الفحص بيفرجيك الحجم قبل الحذف."),
     btn(T("Scan", "فحص"), () => job("clean", { ids: [...S.sel.clean], measure: true }), false, "radar"),
     btn(T("Clean", "نظّف"), () => job("clean", { ids: [...S.sel.clean], measure: false }), true, "cleaning_services")),
+    el("section", { class: "card mb-4 flex flex-wrap items-center gap-3" }, chip("schedule"),
+      el("div", { class: "me-auto" }, el("p", { class: "font-semibold" }, T("Weekly automatic cleanup", "تنظيف أسبوعي تلقائي")),
+        el("p", { class: "muted" }, T("Cleans temp files, update cache and shader cache every Sunday at 3 AM, with no window.", "بينظّف الملفات المؤقتة وكاش التحديثات وكاش Shader كل أحد الساعة 3 فجرًا، من غير ما يفتح نافذة."))),
+      (() => { const box = el("input", { type: "checkbox", class: "switch", "aria-label": T("Weekly automatic cleanup", "تنظيف أسبوعي تلقائي"), onchange: (e) => job("autoclean.toggle", { on: e.target.checked }, () => query("autoclean.status")) }); box.checked = !!(S.autoClean && S.autoClean.on); return box; })()),
     grid("grid-cols-1 lg:grid-cols-2", names.map(([id, en, ar]) => check(S.sel.clean, id, chip(picFor(en)), two(T(en, ar)))))];
 }
 function featureItems(category) { return Object.entries(D.feature).filter(([, v]) => v.category === category); }
@@ -286,6 +293,8 @@ function pageRepair() {
       action("update", T("Fix Windows Update", "إصلاح تحديثات ويندوز"), "", () => job("updatefix")),
       action("refresh", T("Restore point", "نقطة استعادة"), "", () => job("restorepoint")),
       action("refresh", T("Reset this PC", "إعادة ضبط الجهاز"), T("Official Windows reset", "أداة ويندوز الرسمية"), () => job("reset")),
+      action("save", T("Back up drivers", "نسخ التعريفات احتياطي"), S.driverBackup && S.driverBackup.count ? T(S.driverBackup.count + " saved", S.driverBackup.count + " محفوظ") : T("Before you reformat", "قبل الفورمات"), () => job("drivers.backup", {}, () => query("drivers.status"))),
+      action("history", T("Restore drivers", "استرجاع التعريفات"), T("After a fresh Windows install", "بعد تركيب ويندوز جديد"), () => job("drivers.restore")),
       fixes.map(([id, v]) => action(picFor(v.Content), tr(v.Content), desc(v.Description), () => job("feature", { id }))))];
 }
 function pageTweaks() {
@@ -482,13 +491,33 @@ function pageStorage() {
     f && f.rows.length ? btn(T("Delete selected", "امسح المحدد"), () => job("files.delete", { ids: [...S.sel.files] }), false, "delete_sweep") : null,
     btn(T("Scan", "افحص"), () => open({}), true, "hard_drive")),
     f ? el("div", { class: "flex items-center gap-2 mb-2" }, f.top ? null : btn(T("Back", "رجوع"), () => open({ path: f.parent })), el("span", { class: "muted select-text", dir: "ltr" }, f.path)) : null,
-    el("div", { class: "flex flex-col gap-2" }, (f ? f.rows : []).map((r) => {
+    el("div", { class: "flex flex-col gap-2 mb-5" }, (f ? f.rows : []).map((r) => {
       const box = el("input", { type: "checkbox", "aria-label": r.name, disabled: r.keep, onchange: (e) => { e.target.checked ? S.sel.files.add(r.id) : S.sel.files.delete(r.id); } });
       box.checked = S.sel.files.has(r.id);
       const menu = [...(r.folder ? [[T("Open", "ادخل"), "folder_open", () => open({ id: r.id })]] : []), ...(r.keep ? [] : [[T("Delete", "امسح"), "delete_sweep", () => job("files.delete", { ids: [r.id] })]])];
       return withMenu(el("div", { class: "row" }, box, icon(r.folder ? "folder" : "description"), two(r.name, r.keep ? T("Protected. Open it to delete what is inside.", "محمي. ادخل عليه وامسح من جوّا.") : ""),
         el("span", { class: "text-sm", dir: "ltr" }, size(r.mb)), r.folder ? btn(T("Open", "ادخل"), () => open({ id: r.id })) : null), menu);
-    }))];
+    })),
+    duplicatesCard()];
+}
+function duplicatesCard() {
+  const d = S.dup;
+  const toggle = (id, on) => { on ? S.sel.dup.add(id) : S.sel.dup.delete(id); redraw("storage"); };
+  return el("section", { class: "card" },
+    el("div", { class: "flex flex-wrap items-center gap-3 mb-3" }, chip("content_cut"),
+      el("h2", { class: "font-semibold me-auto" }, T("Duplicate files", "الملفات المكررة")),
+      d && d.groups.length ? btn(T("Delete selected", "امسح المحدد") + ` (${S.sel.dup.size})`, () => job("duplicates.delete", { ids: [...S.sel.dup] }), false, "delete_sweep") : null,
+      btn(T("Scan for duplicates", "افحص عن ملفات مكررة"), () => job("duplicates.scan"), true, "content_cut")),
+    !d ? el("p", { class: "muted" }, T("Looks in Documents, Downloads, Pictures, Videos, Music and the Desktop.", "بيفحص داخل المستندات والتنزيلات والصور والفيديو والموسيقى وسطح المكتب.")) :
+    !d.groups.length ? el("p", { class: "muted" }, T("No duplicates found.", "ما في ملفات مكررة.")) :
+    el("div", { class: "flex flex-col gap-3" },
+      el("p", { class: "muted" }, T(`${d.groups.length} group(s), about ${d.reclaimMb} MB can be freed.`, `${d.groups.length} مجموعة، ممكن نحرر حوالي ${d.reclaimMb} ميجا.`)),
+      d.groups.map((g) => el("div", { class: "rounded-md border border-outline-variant p-2" },
+        g.files.map((f) => {
+          const box = el("input", { type: "checkbox", "aria-label": f.path, disabled: f.keep, onchange: (e) => toggle(f.id, e.target.checked) });
+          box.checked = S.sel.dup.has(f.id);
+          return el("label", { class: "row cursor-pointer" }, box, icon("description"), two(f.path.split("\\").pop(), f.keep ? T("Kept (oldest copy)", "محفوظة (أقدم نسخة)") : f.path), el("span", { class: "text-sm" }, g.mb + " MB"));
+        })))));
 }
 const PROFILES = [
   ["weak", "memory", "Weak PC", "جهاز ضعيف", "Lighter visuals, fewer background apps and services", "مؤثرات أخف، وبرامج وخدمات أقل بالخلفية"],
@@ -498,6 +527,7 @@ function pageProfiles() {
   const a = S.advice, name = (id) => { const p = PROFILES.find((x) => x[0] === id); return p ? T(p[2], p[3]) : ""; };
   return [head(T("Profiles", "البروفيلات"), S.profile ? T("Active: ", "المفعّل: ") + name(S.profile) : T("One ready setup for your kind of PC. A restore point is made first.", "إعداد جاهز حسب جهازك. بينعمل نقطة استعادة قبلها."),
     S.profile ? btn(T("Undo profile", "ألغِ البروفايل"), () => job("profile.undo")) : null,
+    btn(T("Export health report", "صدّر تقرير الصحة"), () => job("report.health"), false, "description"),
     btn(T("Check my PC", "افحص جهازي"), () => job("profile.scan"), true, "radar")),
     a ? el("div", { class: "card mb-3" }, el("p", { class: "font-bold mb-2" }, T("Best for this PC: ", "الأنسب لجهازك: ") + name(a.profile)),
       a.facts.map((x) => el("p", { class: "muted", dir: "auto" }, x)), a.tips.map((x) => el("p", { class: "mt-1 text-sm" }, "• " + x)),
@@ -537,8 +567,8 @@ function pageIso() {
 // ------------------------------------------------------------------ navigation
 const PAGES = [
   ["home", "dashboard", "Dashboard", "لوحة التحكم", pageHome],
-  ["cleanup", "cleaning_services", "Cleanup", "التنظيف", pageCleanup],
-  ["repair", "build", "Repair & security", "الإصلاح والحماية", pageRepair, () => query("defender.status")],
+  ["cleanup", "cleaning_services", "Cleanup", "التنظيف", pageCleanup, () => query("autoclean.status")],
+  ["repair", "build", "Repair & security", "الإصلاح والحماية", pageRepair, () => { query("defender.status"); query("drivers.status"); }],
   ["tweaks", "tune", "Tweaks", "التويكات", pageTweaks, () => query("tweaks.state")],
   ["profiles", "radar", "Profiles", "البروفيلات", pageProfiles, () => query("profile.status")],
   ["drivers", "memory", "Drivers", "التعريفات", pageDrivers],

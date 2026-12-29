@@ -3,6 +3,7 @@
 #![windows_subsystem = "windows"]
 
 mod assets;
+mod autorun;
 mod engine;
 mod journal;
 mod stats;
@@ -50,6 +51,10 @@ fn serve(request: Request<Vec<u8>>) -> Response<Cow<'static, [u8]>> {
 }
 
 fn main() {
+    if std::env::args().any(|a| a == "--auto-clean") {
+        autorun::run_auto_clean();
+        return;
+    }
     if let Err(problem) = run() {
         win::error(&format!(
             "NOX could not start.\n\n{problem}\n\nIf this is about WebView2, install the \"Microsoft Edge WebView2 Runtime\" and open NOX again.\nhttps://developer.microsoft.com/microsoft-edge/webview2/"

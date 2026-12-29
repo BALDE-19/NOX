@@ -72,6 +72,59 @@ function Invoke-NoxFileDelete {
     Invoke-NoxFileList ([pscustomobject]@{ path = (Split-Path $paths[0] -Parent) })
 }
 
+# ------------------------------------------------------------- duplicate files finder
+# Looks only inside the common personal folders (not all of AppData/Local, which is mostly
+# program caches, not personal files worth comparing) - same size first, then a hash, so it
+# never has to hash every file on the PC.
+$script:noxDupFiles = @{}
+
+function Invoke-NoxDuplicateScan {
+    $root = $env:USERPROFILE.TrimEnd('\')
+    $folders = @("Documents", "Downloads", "Pictures", "Videos", "Music", "Desktop") | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path -LiteralPath $_ }
+    Add-NoxReport (Get-NoxText "Looking for duplicate files (may take a bit)..." "عم ندوّر على ملفات مكررة (ممكن ياخذ شوي)...")
+    $files = foreach ($folder in $folders) {
+        Get-ChildItem -LiteralPath $folder -Recurse -File -Force -ErrorAction SilentlyContinue |
+            Where-Object { $_.Length -gt 4KB -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) }
+    }
+    $bySize = @($files | Group-Object Length | Where-Object { $_.Count -gt 1 })
+    $script:noxDupFiles = @{}
+    $groups = New-Object System.Collections.Generic.List[object]
+    $done = 0
+    foreach ($sizeGroup in $bySize) {
+        $done++
+        Step-WinUtilJob -Status (Get-NoxText "Checking same-size files..." "عم نفحص ملفات نفس الحجم...") -Percent ([int](100 * $done / [math]::Max(1, $bySize.Count)))
+        $byHash = @($sizeGroup.Group | Group-Object { (Get-FileHash -LiteralPath $_.FullName -Algorithm MD5 -ErrorAction SilentlyContinue).Hash } | Where-Object { $_.Name -and $_.Count -gt 1 })
+        foreach ($hashGroup in $byHash) {
+            $items = @($hashGroup.Group | Sort-Object LastWriteTime)
+            $paths = New-Object System.Collections.Generic.List[object]
+            foreach ($item in $items) {
+                $fid = "$($script:noxDupFiles.Count)"
+                $script:noxDupFiles[$fid] = $item.FullName
+                $paths.Add(@{ id = $fid; path = $item.FullName; keep = ($item.FullName -eq $items[0].FullName) })
+            }
+            $groups.Add(@{ id = "$($groups.Count)"; mb = [math]::Round($items[0].Length / 1MB, 2); count = $items.Count; files = @($paths) })
+            if ($groups.Count -ge 60) { break }
+        }
+        if ($groups.Count -ge 60) { break }
+    }
+    $reclaim = if ($groups.Count) { ($groups | ForEach-Object { $_.mb * ($_.count - 1) } | Measure-Object -Sum).Sum } else { 0 }
+    Send-Nox @{ t = "duplicates"; groups = @($groups); reclaimMb = [math]::Round($reclaim, 1) }
+}
+
+function Invoke-NoxDuplicateDelete {
+    param($Command)
+    $root = $env:USERPROFILE.TrimEnd('\')
+    $paths = @($Command.ids | ForEach-Object { $script:noxDupFiles["$_"] } |
+            Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) -and $_.StartsWith("$root\", [StringComparison]::OrdinalIgnoreCase) })
+    if (-not $paths.Count) { return }
+    Add-Type -AssemblyName Microsoft.VisualBasic
+    foreach ($path in $paths) {
+        try { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($path, "OnlyErrorDialogs", "SendToRecycleBin"); Add-NoxReport "$(Get-NoxText 'Removed' 'انمسح'): $path" }
+        catch { $script:jobErrors++; Add-NoxReport "ERROR ${path}: $($_.Exception.Message)" }
+    }
+    Invoke-NoxDuplicateScan
+}
+
 # ------------------------------------------------------------- device profiles
 $script:noxProfiles = @{
     weak   = @{ tweaks = "WPFTweaksRestorePoint", "WPFTweaksDisplay", "WPFTweaksDisableBGapps", "WPFTweaksServices", "WPFTweaksTelemetry", "WPFTweaksConsumerFeatures", "WPFTweaksDeliveryOptimization", "WPFTweaksActivity", "WPFTweaksDeleteTempFiles"; game = $false }
@@ -120,7 +173,7 @@ function Invoke-NoxProfileUndo {
 }
 
 # ------------------------------------------------------------- check the PC and suggest settings
-function Invoke-NoxAdvice {
+function Get-NoxAdviceData {
     $system = Get-CimInstance Win32_ComputerSystem
     $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
     $ram = [math]::Round($system.TotalPhysicalMemory / 1GB)
@@ -144,5 +197,10 @@ function Invoke-NoxAdvice {
     if ($free -lt 15) { [void]$tips.Add((Get-NoxText "Little free space: run Cleanup and check Storage." "المساحة الفاضية قليلة: شغّل التنظيف وشوف التخزين.")) }
     if ($startup -gt 8) { [void]$tips.Add((Get-NoxText "$startup programs start with Windows. Switch some off in Game mode page." "$startup برنامج بيشتغلوا مع الويندوز. طفّي اللي ما بدك من صفحة وضع الألعاب.")) }
     if ($laptop) { [void]$tips.Add((Get-NoxText "Laptop: high performance drains the battery faster." "لابتوب: الأداء العالي بيخلّص البطارية أسرع.")) }
-    Send-Nox @{ t = "advice"; profile = $suggested; facts = $facts; tips = @($tips) }
+    return @{ profile = $suggested; facts = $facts; tips = @($tips); startup = $startup; free = $free }
+}
+
+function Invoke-NoxAdvice {
+    $a = Get-NoxAdviceData
+    Send-Nox @{ t = "advice"; profile = $a.profile; facts = $a.facts; tips = $a.tips }
 }

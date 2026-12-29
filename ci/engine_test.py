@@ -193,5 +193,47 @@ r = subprocess.run([exe, "-NoProfile", "-Command",
     "(Get-ItemProperty 'HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows Defender' -EA SilentlyContinue).DisableAntiSpyware"],
     capture_output=True, text=True)
 say("PERMANENT REGISTRY CLEARED (should be empty): " + r.stdout.strip() + r.stderr.strip())
+# ---- exportable health report (path given explicitly, to skip the save dialog under test)
+run({"cmd": "report.health", "path": r"C:\NoxReport.txt"})
+ps("'REPORT LINES: ' + (Get-Content C:\\NoxReport.txt -ErrorAction SilentlyContinue).Count")
+
+# ---- driver backup and restore (dism export, then pnputil add-driver from the same folder)
+run({"cmd": "drivers.backup"}, 180)
+say("DRIVER BACKUP STATUS: " + json.dumps(got(run({"cmd": "drivers.status"}), "driverbackup")))
+run({"cmd": "drivers.restore", "path": r"C:\ProgramData\NOX\drivers"}, 180)
+
+# ---- duplicate file finder
+ps(r"""
+New-Item -ItemType Directory "$env:USERPROFILE\Documents\NoxDupTest" -Force | Out-Null
+'same content for the duplicate finder test' * 50 | Set-Content "$env:USERPROFILE\Documents\NoxDupTest\a.txt"
+Copy-Item "$env:USERPROFILE\Documents\NoxDupTest\a.txt" "$env:USERPROFILE\Documents\NoxDupTest\b.txt"
+""")
+dup = got(run({"cmd": "duplicates.scan"}, 120), "duplicates")
+say("DUPLICATES FOUND: " + json.dumps(dup.get("groups", [])))
+to_delete = [f["id"] for g in dup.get("groups", []) for f in g["files"] if not f["keep"]]
+if not to_delete: bad.append("duplicates.scan (test pair not found)")
+run({"cmd": "duplicates.delete", "ids": to_delete})
+ps("'DUP FILES LEFT: ' + (Get-ChildItem \"$env:USERPROFILE\\Documents\\NoxDupTest\").Count")
+
+# ---- weekly automatic cleanup (a real headless run of NOX.exe --auto-clean)
+say("AUTOCLEAN STATUS BEFORE: " + json.dumps(got(run({"cmd": "autoclean.status"}), "autoclean")))
+say("AUTOCLEAN ON: " + json.dumps(got(run({"cmd": "autoclean.toggle", "on": True}), "autoclean")))
+r = subprocess.run(["schtasks.exe", "/Query", "/TN", "NOX-WeeklyClean"], capture_output=True, text=True)
+say("AUTOCLEAN TASK EXISTS: " + str(r.returncode == 0))
+if r.returncode != 0: bad.append("autoclean.toggle (NOX-WeeklyClean task was not created)")
+try:
+    r = subprocess.run([exe, "-NoProfile", "-Command", "Remove-Item \"$env:LOCALAPPDATA\\NOX\\NOX-log.txt\" -ErrorAction SilentlyContinue"], capture_output=True, text=True)
+    r = subprocess.run([str(root / "test" / "NOX.exe"), "--auto-clean"], capture_output=True, text=True, timeout=120)
+    say(f"auto-clean run exit code: {r.returncode}")
+except Exception as e:
+    say(f"auto-clean run failed to start: {e}"); bad.append("--auto-clean (could not launch)")
+r = subprocess.run([exe, "-NoProfile", "-Command", "Get-Content \"$env:LOCALAPPDATA\\NOX\\NOX-log.txt\" -ErrorAction SilentlyContinue | Select-String 'scheduled cleanup'"], capture_output=True, text=True)
+say("AUTOCLEAN LOG: " + r.stdout.strip() + r.stderr.strip())
+if "scheduled cleanup finished" not in r.stdout: bad.append("--auto-clean (no success line in NOX-log.txt)")
+say("AUTOCLEAN OFF: " + json.dumps(got(run({"cmd": "autoclean.toggle", "on": False}), "autoclean")))
+r = subprocess.run(["schtasks.exe", "/Query", "/TN", "NOX-WeeklyClean"], capture_output=True, text=True)
+say("AUTOCLEAN TASK GONE: " + str(r.returncode != 0))
+if r.returncode == 0: bad.append("autoclean.toggle off (NOX-WeeklyClean task still exists)")
+
 say(f"FAILED: {bad}")
 p.kill()

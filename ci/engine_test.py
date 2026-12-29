@@ -205,7 +205,7 @@ run({"cmd": "drivers.restore", "path": r"C:\ProgramData\NOX\drivers"}, 180)
 # ---- duplicate file finder
 ps(r"""
 New-Item -ItemType Directory "$env:USERPROFILE\Documents\NoxDupTest" -Force | Out-Null
-'same content for the duplicate finder test' * 50 | Set-Content "$env:USERPROFILE\Documents\NoxDupTest\a.txt"
+'same content for the duplicate finder test' * 500 | Set-Content "$env:USERPROFILE\Documents\NoxDupTest\a.txt"
 Copy-Item "$env:USERPROFILE\Documents\NoxDupTest\a.txt" "$env:USERPROFILE\Documents\NoxDupTest\b.txt"
 """)
 dup = got(run({"cmd": "duplicates.scan"}, 120), "duplicates")

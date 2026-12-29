@@ -227,7 +227,11 @@ try:
     say(f"auto-clean run exit code: {r.returncode}")
 except Exception as e:
     say(f"auto-clean run failed to start: {e}"); bad.append("--auto-clean (could not launch)")
-log = ps("Get-Content (Join-Path $env:LOCALAPPDATA NOX\\NOX-log.txt) -ErrorAction SilentlyContinue")
+log = ""
+for attempt in range(5):
+    log = ps("Get-Content (Join-Path $env:LOCALAPPDATA NOX\\NOX-log.txt) -ErrorAction SilentlyContinue")
+    if "scheduled cleanup finished" in log: break
+    time.sleep(1)
 say("AUTOCLEAN LOG: " + log.strip())
 if "scheduled cleanup finished" not in log: bad.append("--auto-clean (no success line in NOX-log.txt)")
 say("AUTOCLEAN OFF: " + json.dumps(got(run({"cmd": "autoclean.toggle", "on": False}), "autoclean")))

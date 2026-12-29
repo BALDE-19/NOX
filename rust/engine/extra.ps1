@@ -79,21 +79,24 @@ function Invoke-NoxFileDelete {
 $script:noxDupFiles = @{}
 
 function Invoke-NoxDuplicateScan {
-    $root = $env:USERPROFILE.TrimEnd('\')
-    $folders = @("Documents", "Downloads", "Pictures", "Videos", "Music", "Desktop") | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path -LiteralPath $_ }
-    Add-NoxReport (Get-NoxText "Looking for duplicate files (may take a bit)..." "عم ندوّر على ملفات مكررة (ممكن ياخذ شوي)...")
-    $files = @(foreach ($folder in $folders) {
-            Get-ChildItem -LiteralPath $folder -Recurse -File -Force -ErrorAction SilentlyContinue |
-                Where-Object { $_.Length -gt 4KB -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) }
-        })
-    $bySize = @($files | Group-Object -Property Length | Where-Object { $_.Count -gt 1 })
-    $script:noxDupFiles = @{}
-    $groups = New-Object System.Collections.Generic.List[object]
-    $sizeTotal = [Math]::Max(1, $bySize.Count)
-    $done = 0
-    foreach ($sizeGroup in $bySize) {
-        $done++
-        try {
+    try {
+        $root = $env:USERPROFILE.TrimEnd('\')
+        $folders = @(@("Documents", "Downloads", "Pictures", "Videos", "Music", "Desktop") | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path -LiteralPath $_ })
+        Add-NoxReport (Get-NoxText "Looking for duplicate files (may take a bit)..." "عم ندوّر على ملفات مكررة (ممكن ياخذ شوي)...")
+        $files = New-Object System.Collections.Generic.List[object]
+        foreach ($folder in $folders) {
+            foreach ($item in @(Get-ChildItem -LiteralPath $folder -Recurse -File -Force -ErrorAction SilentlyContinue)) {
+                $isReparse = ([int]$item.Attributes -band [int][IO.FileAttributes]::ReparsePoint) -ne 0
+                if ($item.Length -gt 4KB -and -not $isReparse) { $files.Add($item) }
+            }
+        }
+        $bySize = @($files | Group-Object -Property Length | Where-Object { $_.Count -gt 1 })
+        $script:noxDupFiles = @{}
+        $groups = New-Object System.Collections.Generic.List[object]
+        $sizeTotal = [Math]::Max(1, $bySize.Count)
+        $done = 0
+        foreach ($sizeGroup in $bySize) {
+            $done++
             Step-WinUtilJob -Status (Get-NoxText "Checking same-size files..." "عم نفحص ملفات نفس الحجم...") -Percent ([int](100.0 * $done / $sizeTotal))
             $byHash = @($sizeGroup.Group | Group-Object -Property { (Get-FileHash -LiteralPath $_.FullName -Algorithm MD5 -ErrorAction SilentlyContinue).Hash } | Where-Object { $_.Name -and $_.Count -gt 1 })
             foreach ($hashGroup in $byHash) {
@@ -108,13 +111,14 @@ function Invoke-NoxDuplicateScan {
                 $groups.Add(@{ id = "$($groups.Count)"; mb = [Math]::Round([double]$items[0].Length / 1MB, 2); count = [int]$items.Count; files = @($paths) })
                 if ($groups.Count -ge 60) { break }
             }
-        } catch {
-            Add-NoxReport "ERROR duplicates: $($_.Exception.Message) @ $($_.InvocationInfo.Line.Trim())"
+            if ($groups.Count -ge 60) { break }
         }
-        if ($groups.Count -ge 60) { break }
+        $reclaim = if ($groups.Count) { ($groups | ForEach-Object { [double]$_.mb * ($_.count - 1) } | Measure-Object -Sum).Sum } else { 0 }
+        Send-Nox @{ t = "duplicates"; groups = @($groups); reclaimMb = [Math]::Round([double]$reclaim, 1) }
+    } catch {
+        Add-NoxReport "ERROR duplicates: $($_.Exception.Message) @ $($_.InvocationInfo.Line.Trim())"
+        Send-Nox @{ t = "duplicates"; groups = @(); reclaimMb = 0 }
     }
-    $reclaim = if ($groups.Count) { ($groups | ForEach-Object { [double]$_.mb * ($_.count - 1) } | Measure-Object -Sum).Sum } else { 0 }
-    Send-Nox @{ t = "duplicates"; groups = @($groups); reclaimMb = [Math]::Round([double]$reclaim, 1) }
 }
 
 function Invoke-NoxDuplicateDelete {

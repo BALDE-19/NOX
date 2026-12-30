@@ -278,6 +278,7 @@ function Invoke-NoxCommand {
                 if ((Show-WinUtilMessage -Button "YesNo" -Message (Get-NoxText "Recycle Bin and Windows.old are deleted for good. Continue?" "سلة المحذوفات و Windows.old حذفهم نهائي. بدك تكمل؟")) -ne "Yes") { return }
             }
             if ($ids) { Invoke-NoxClean -Ids $ids -MeasureOnly:([bool]$c.measure) }
+            if ($ids -and -not $c.measure) { try { Add-NoxScoreHistory -Score (Get-NoxScore).score | Out-Null } catch {} }
         }
         "full" {
             if ((Show-WinUtilMessage -Button "YesNo" -Message (Get-NoxText "Full care: restore point, safe cleanup, then Windows repair. It can take a long time. Start?" "صيانة شاملة: نقطة استعادة، تنظيف آمن، ثم فحص وإصلاح ويندوز. ممكن تاخذ وقت طويل. نبدأ؟")) -ne "Yes") { return }
@@ -366,6 +367,14 @@ function Invoke-NoxCommand {
         "duplicates.delete" { Invoke-NoxDuplicateDelete $c }
         "autoclean.status" { Send-NoxAutoCleanStatus }
         "autoclean.toggle" { Set-NoxAutoClean -On:([bool]$c.on) }
+        "score.get" { Send-NoxScore }
+        "battery.report" { Invoke-NoxBatteryReport }
+        "privacy.clean" { Invoke-NoxPrivacyClean }
+        "focus.start" { Invoke-NoxFocusStart $c }
+        "focus.stop" { Invoke-NoxFocusStop }
+        "clean.compare" { Invoke-NoxCleanCompare $c }
+        "drives.list" { Send-NoxRemovableDrives }
+        "drives.scan" { Invoke-NoxDriveScan $c }
         "space.open" { if (Test-Path -LiteralPath $c.path) { Start-Process -FilePath "explorer.exe" -ArgumentList "/select,`"$($c.path)`"" } }
         "tweaks.state" {
             $toggles = @{}

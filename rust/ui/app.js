@@ -106,6 +106,13 @@ window.nox = {
         }
         redraw(S.page); break;
       case "iso": S.iso = m; redraw("iso"); break;
+      case "score": S.score = m; if (S.page === "home") redraw("home"); break;
+      case "battery": S.battery = m; if (S.page === "profiles") redraw("profiles"); break;
+      case "privacy_done": if (S.page === "cleanup") redraw("cleanup"); break;
+      case "focus": S.focus = m; if (S.page === "cleanup") redraw("cleanup"); break;
+      case "compare": S.compare = m; redraw("home"); break;
+      case "drives": S.drives = m; if (S.page === "storage") redraw("storage"); break;
+      case "drivescan": S.driveScan = m; if (S.page === "storage") redraw("storage"); break;
     }
   },
   live(data) { S.live = data; if (S.page === "home") liveUpdate(); },
@@ -216,8 +223,24 @@ function tempCard() {
       state === "missing" || state === "nodriver" ? btn(T("Enable processor temperature", "شغّل قراءة حرارة المعالج"), () => job("temps.enable"), true) : null),
     el("div", { class: "flex gap-4" }, one("tempCpu", T("Processor", "المعالج")), one("tempGpu", T("Graphics card", "كرت الشاشة"))));
 }
+function scoreCard() {
+  const sc = S.score;
+  const history = (sc && sc.history) || [];
+  const points = history.map((h) => h.score);
+  const path = points.length > 1 ? points.map((v, i) => `${(i / (points.length - 1)) * 100},${40 - (v / 100) * 36}`).join(" ") : "";
+  return el("section", { class: "card enter !p-5 mb-4 flex flex-wrap items-center gap-4" },
+    ring("score", 64),
+    el("div", { class: "min-w-0" },
+      el("p", { class: "font-semibold" }, T("NOX Score", "نقطة NOX")),
+      el("p", { class: "muted" }, T("How healthy your PC looks right now.", "وضع جهازك الصحي هسا."))),
+    points.length > 1 ? (() => { const box = el("div", { class: "ms-auto" }); box.innerHTML = `<svg width="120" height="40" viewBox="0 0 100 40"><polyline points="${path}" fill="none" stroke="#fff" stroke-width="2"/></svg>`; return box; })() : null,
+    S.compare ? el("p", { class: "muted w-full" }, T(`Last cleanup: ${S.compare.before.score} → ${S.compare.after.score}`, `آخر تنظيف: ${S.compare.before.score} ← ${S.compare.after.score}`)) : null,
+    btn(T("Clean + compare", "نظّف وقارن"), () => job("clean.compare", { ids: [...S.sel.clean] }), false, "compare_arrows"),
+    btn(T("Refresh", "حدّث"), () => query("score.get"), false, "refresh"));
+}
 function pageHome() {
   const s = S.stat || {};
+  if (!S._scoreAsked) { S._scoreAsked = true; query("score.get"); }
   const quick = (label, value, id) => el("div", { class: "flex justify-between items-center px-3 py-2 rounded-md border border-outline-variant bg-surface-container-low" }, el("span", { class: "muted" }, label), el("span", { id, class: "text-sm" }, value));
   const banner = el("section", { class: "card enter !p-6 mb-4" },
     el("div", { class: "flex flex-wrap items-center gap-4" },
@@ -241,8 +264,9 @@ function pageHome() {
     setText("netTag", [s.NetKind, s.NetSpeed, s.Ping != null ? s.Ping + " ms" : ""].filter(Boolean).join(" • "));
     if ($("netFootL")) $("netFootL").replaceChildren(el("button", { type: "button", class: "hover:text-white underline", onclick: () => { S.showIp = !S.showIp; liveUpdate(); } }, T("Show / hide IP", "إظهار / إخفاء IP")));
     liveUpdate();
+    if (S.score) setRing("score", S.score.score);
   });
-  return [banner, tempCard(), cards];
+  return [banner, scoreCard(), tempCard(), cards];
 }
 
 // ------------------------------------------------------------------ pages
@@ -257,7 +281,22 @@ function pageCleanup() {
       el("div", { class: "me-auto" }, el("p", { class: "font-semibold" }, T("Weekly automatic cleanup", "تنظيف أسبوعي تلقائي")),
         el("p", { class: "muted" }, T("Cleans temp files, update cache and shader cache every Sunday at 3 AM, with no window.", "بينظّف الملفات المؤقتة وكاش التحديثات وكاش Shader كل أحد الساعة 3 فجرًا، من غير ما يفتح نافذة."))),
       (() => { const box = el("input", { type: "checkbox", class: "switch", "aria-label": T("Weekly automatic cleanup", "تنظيف أسبوعي تلقائي"), onchange: (e) => job("autoclean.toggle", { on: e.target.checked }, () => query("autoclean.status")) }); box.checked = !!(S.autoClean && S.autoClean.on); return box; })()),
+    el("section", { class: "card mb-4 flex flex-wrap items-center gap-3" }, chip("visibility_off"),
+      el("div", { class: "me-auto" }, el("p", { class: "font-semibold" }, T("Privacy cleaner", "منظّف الخصوصية")),
+        el("p", { class: "muted" }, T("Clears recent files, jump lists, clipboard and search/run history.", "بيمسح الملفات الأخيرة وJump Lists والكليبورد وسجل البحث والتشغيل."))),
+      btn(T("Clean privacy traces", "نظّف آثار الخصوصية"), () => job("privacy.clean"), false, "visibility_off")),
+    focusCard(),
     grid("grid-cols-1 lg:grid-cols-2", names.map(([id, en, ar]) => check(S.sel.clean, id, chip(picFor(en)), two(T(en, ar)))))];
+}
+function focusCard() {
+  const on = S.focus && S.focus.on;
+  let minutes = 25;
+  return el("section", { class: "card mb-4 flex flex-wrap items-center gap-3" }, chip("timer"),
+    el("div", { class: "me-auto" }, el("p", { class: "font-semibold" }, T("Focus / study mode", "وضع تركيز/مذاكرة")),
+      el("p", { class: "muted" }, T("Mutes notifications for a while and closes apps you pick.", "بتكتم الإشعارات لفترة وتسكّر برامج بتحددها."))),
+    on ? btn(T("Stop focus mode", "وقّف وضع التركيز"), () => job("focus.stop")) :
+      [el("input", { type: "number", min: 5, max: 180, value: 25, style: "width:70px", "aria-label": T("Minutes", "دقايق"), onchange: (e) => (minutes = +e.target.value || 25) }),
+       btn(T("Start", "ابدأ"), () => job("focus.start", { minutes, apps: [] }), true, "timer")]);
 }
 function featureItems(category) { return Object.entries(D.feature).filter(([, v]) => v.category === category); }
 function defenderCard() {
@@ -498,7 +537,19 @@ function pageStorage() {
       return withMenu(el("div", { class: "row" }, box, icon(r.folder ? "folder" : "description"), two(r.name, r.keep ? T("Protected. Open it to delete what is inside.", "محمي. ادخل عليه وامسح من جوّا.") : ""),
         el("span", { class: "text-sm", dir: "ltr" }, size(r.mb)), r.folder ? btn(T("Open", "ادخل"), () => open({ id: r.id })) : null), menu);
     })),
-    duplicatesCard()];
+    duplicatesCard(), driveCard()];
+}
+function driveCard() {
+  if (!S.drives) { query("drives.list"); }
+  const drives = (S.drives && S.drives.items) || [];
+  return el("section", { class: "card mt-4" },
+    el("div", { class: "flex flex-wrap items-center gap-3 mb-3" }, chip("usb"),
+      el("h2", { class: "font-semibold me-auto" }, T("External / USB drive quick scan", "فحص سريع لفلاشة/قرص خارجي")),
+      btn(T("Refresh list", "حدّث القائمة"), () => query("drives.list"))),
+    !drives.length ? el("p", { class: "muted" }, T("No external drive plugged in.", "ما في قرص خارجي موصول.")) :
+      drives.map((d) => el("div", { class: "row" }, icon("usb"), two(d.letter + "  " + (d.label || ""), T(`${d.freeMb} MB free of ${d.totalMb} MB`, `${d.freeMb} ميجا فاضي من ${d.totalMb} ميجا`)),
+        btn(T("Clean temp files", "نظّف الملفات المؤقتة"), () => job("drives.scan", { letter: d.letter })))),
+    S.driveScan && S.driveScan.ok ? el("p", { class: "muted mt-2" }, T(`Freed ${S.driveScan.freedMb} MB from ${S.driveScan.letter}.`, `تحرر ${S.driveScan.freedMb} ميجا من ${S.driveScan.letter}.`)) : null);
 }
 function duplicatesCard() {
   const d = S.dup;
@@ -528,7 +579,11 @@ function pageProfiles() {
   return [head(T("Profiles", "البروفيلات"), S.profile ? T("Active: ", "المفعّل: ") + name(S.profile) : T("One ready setup for your kind of PC. A restore point is made first.", "إعداد جاهز حسب جهازك. بينعمل نقطة استعادة قبلها."),
     S.profile ? btn(T("Undo profile", "ألغِ البروفايل"), () => job("profile.undo")) : null,
     btn(T("Export health report", "صدّر تقرير الصحة"), () => job("report.health"), false, "description"),
+    btn(T("Battery health", "صحة البطارية"), () => job("battery.report"), false, "battery_full"),
     btn(T("Check my PC", "افحص جهازي"), () => job("profile.scan"), true, "radar")),
+    S.battery && S.battery.known === false ? el("p", { class: "muted mb-3" }, T("This PC has no battery.", "هاد الجهاز بدون بطارية.")) : null,
+    S.battery && S.battery.known ? el("div", { class: "card mb-3 flex items-center gap-3" }, chip("battery_full"),
+      el("p", {}, T(`Battery health: ${S.battery.healthPercent ?? "?"}% of its original capacity.`, `صحة البطارية: ${S.battery.healthPercent ?? "؟"}% من سعتها الأصلية.`))) : null,
     a ? el("div", { class: "card mb-3" }, el("p", { class: "font-bold mb-2" }, T("Best for this PC: ", "الأنسب لجهازك: ") + name(a.profile)),
       a.facts.map((x) => el("p", { class: "muted", dir: "auto" }, x)), a.tips.map((x) => el("p", { class: "mt-1 text-sm" }, "• " + x)),
       el("div", { class: "mt-3" }, btn(T("Apply it", "طبّقه"), () => job("profile.apply", { name: a.profile }), true))) : null,

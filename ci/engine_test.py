@@ -239,5 +239,44 @@ r = subprocess.run(["schtasks.exe", "/Query", "/TN", "NOX-WeeklyClean"], capture
 say("AUTOCLEAN TASK GONE: " + str(r.returncode != 0))
 if r.returncode == 0: bad.append("autoclean.toggle off (NOX-WeeklyClean task still exists)")
 
+# ---- NOX Score + history
+score = got(run({"cmd": "score.get"}), "score")
+say("SCORE: " + json.dumps(score))
+if not isinstance(score.get("score"), int) or not (0 <= score["score"] <= 100): bad.append("score.get (bad score value)")
+if not score.get("history"): bad.append("score.get (no history recorded)")
+
+# ---- battery health report (CI runners have no battery, so this just checks the "no battery" path)
+battery = got(run({"cmd": "battery.report"}, 60), "battery")
+say("BATTERY: " + json.dumps(battery))
+if "known" not in battery: bad.append("battery.report (malformed reply)")
+
+# ---- privacy cleaner
+privacy = got(run({"cmd": "privacy.clean"}), "privacy_done")
+say("PRIVACY: " + json.dumps(privacy))
+if not privacy.get("ok"): bad.append("privacy.clean")
+
+# ---- focus mode (mutes toast notifications, verified via the registry value it sets)
+run({"cmd": "focus.start", "minutes": 1, "apps": []})
+toast_off = ps("(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications').ToastEnabled")
+say("FOCUS TOAST OFF: " + toast_off.strip())
+if toast_off.strip() != "0": bad.append("focus.start (toasts not muted)")
+run({"cmd": "focus.stop"})
+toast_on = ps("(Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications').ToastEnabled")
+say("FOCUS TOAST ON: " + toast_on.strip())
+if toast_on.strip() != "1": bad.append("focus.stop (toasts not restored)")
+
+# ---- before/after cleanup comparison
+compare = got(run({"cmd": "clean.compare", "ids": ["Temp"]}, 60), "compare")
+say("COMPARE: " + json.dumps(compare))
+if "before" not in compare or "after" not in compare: bad.append("clean.compare (malformed reply)")
+
+# ---- external/USB drive quick scan (CI runners have no removable drive, so this checks the list call
+# and that scanning a non-existent drive is rejected cleanly rather than crashing)
+drives = got(run({"cmd": "drives.list"}), "drives")
+say("REMOVABLE DRIVES: " + json.dumps(drives))
+bogus = got(run({"cmd": "drives.scan", "letter": "Z:"}), "drivescan")
+say("DRIVE SCAN (bogus): " + json.dumps(bogus))
+if bogus.get("ok") is not False: bad.append("drives.scan (did not reject a missing drive)")
+
 say(f"FAILED: {bad}")
 p.kill()

@@ -1,0 +1,1111 @@
+  out: engine boot, PowerShell 5.1.26100.34029
+  msg: {"t": "ready"}
+ready after 3.5s
+> {"cmd": "static"}
+  out: Get-NetIPInterface : No MSFT_NetIPInterface objects found with property 'InterfaceIndex' equal to '5'.  Verify the 
+  out: value of the property and retry.
+  out: At C:\Windows\system32\WindowsPowerShell\v1.0\Modules\NetTCPIP\NetIPConfiguration.psm1:81 char:29
+  out: + ... nterfaces = Get-NetIPInterface -InterfaceIndex $InterfaceIndex -Inclu ...
+  out: +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : ObjectNotFound: (5:UInt32) [Get-NetIPInterface], CimJobException
+  out:     + FullyQualifiedErrorId : CmdletizationQuery_NotFound_InterfaceIndex,Get-NetIPInterface
+  msg: {"t": "static", "data": {"GpuUse": 17, "DiskFree": 26532888576, "RamType": "-", "RamSlots": 2, "RamUsedSlots": 2, "Ip": null, "NetKind": "Ethernet", "Connected": true, "GpuName": "Microsoft Hyper-V Video", "NetName": "Ethernet 4", "NetSpeed": "100 Gbps", "CpuUse": 0, "User": "runneradmin", "GpuDriver": "10.0.26100.1150", "Computer": "runnervm8z2it", "DiskName": "C:  Windows", "DiskTotal": 160939618304, "NetOut": 3578110, "CpuName": "AMD EPYC 9V74 80-Core Processor", "RamFree": 14288039936, "DiskKind": "NVMe SSD", "NetIn": 236660038, "RamTotal": 17174360064, "RamSpeed": 0, "CpuCores": "2 / 4"},
+  msg: {"ok": true, "cmd": "static", "t": "done"}
+  took 9.2s
+> {"cmd": "tasks.list"}
+  msg: {"rows": [{"icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAARISURBVFhH7ZbvT1pnFMf5E/xTfLFky16AgGAVgavEZXvXLpEm21RQUBS1aP0BIlqWJVtfabt1S5qm0yVL1Nagdf1lsbZgZ9dO6eovZquM6hS15Wznud4L93muP7bXnuTkhuTe53Oe85zvl0ehOImTkAllRei0tnYaCs/FqJyHU+fmxeexszn7OQenmuegqHUBjB2vOJpNQuMIJyzBNAhZeuEtlPbuQkkgBVz3FnD+TTB3vQGT7y8wetdwIShu/xMMbStgOL9EFi/0/EGKRlhB03MoaPwN9O5Z0NU/AZ0rCnr3UzB2vvbQbNx9Ln7IwHtSYL+cksBN3nVcBIrbV6G4LQ6G88s8vOUAeAMPz697TH6bvOs2mk/ajwuTAi68E+Hzq2nAGI3uSuEd2fBFKGp5CYWeF/Lweh7OH+88mHyJXJqPBfQhlIfvQUnPDn
+  msg: {"ok": true, "cmd": "tasks.list", "t": "done"}
+  took 0.8s
+> {"cmd": "apps.list"}
+  msg: {"rows": [{"icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACpSURBVFhH7Y5RCsRACEPn/pfufpRCSKJVFmYo+CDQmphxrWFY6zosGezW/bGbOSA9AMyyusCuFnB5RV1gVwu4vKIusKsFbhbRySLfOCCSy/K/k9trHxDl3IwV7KZmpUA8JMrAPDXflq3/kPngaYDLuz5nHOBriMv/8SMgo0Eu7/hu5oCchrm847uZA3Ia5vKKKrvBG6lZVmU3eEPNHcwBcsBByWC3hrP8ADYDp7tNKATcAAAAAElFTkSuQmCC", "name": "7-Zip 26.06 (x64)", "id": "Microsoft.PowerShell.Core\\Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\7-Zip", "mb": 6, "version": "26.06"},
+  msg: {"ok": true, "cmd": "apps.list", "t": "done"}
+  took 1.6s
+> {"cmd": "appx.list"}
+  msg: {"installed": {"WPFAppxMSTeams": false, "WPFAppxMicrosoft_PowerAutomateDesktop": false, "WPFAppxMicrosoft_BingNews": false, "WPFAppxMicrosoft_MicrosoftSolitaireCollection": false, "WPFAppxMicrosoft_YourPhone": false, "WPFAppxMicrosoft_WindowsNotepad": false, "WPFAppxMicrosoft_Xbox_TCUI": false, "WPFAppxMicrosoft_StartExperiencesApp": false, "WPFAppxMicrosoft_WindowsCalculator": false, "WPFAppxMicrosoft_ZuneMusic": false, "WPFAppxMicrosoft_BingWeather": false, "WPFAppxClipchamp_Clipchamp": false, "WPFAppxMicrosoft_XboxIdentityProvider": false, "WPFAppxMicrosoft_GetHelp": false, "WPFAppxMicrosof
+  msg: {"ok": true, "cmd": "appx.list", "t": "done"}
+  took 1.0s
+> {"cmd": "startup.list"}
+  msg: {"rows": [{"icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAdiSURBVFhH7Zd9UBN3GsefRMHe4SgVsZhWBw9Le95dT4N1PKtn25G7Tm9KU6f2RoFArbyJtSoCoepZ5pSz0qM4HrRK0AUF0VMrAhKJJppAhUp40aiAvMhbIFk0zqFTirDfm92ECIGqw793z8x3fjOZ3+zns8/+nt0J0f9rWL26IpzkjNWRYD5ZVudtz1wHLaBvLaAM9nHiCvTO22wlz34MHishzLOLZPaAlHYgvx6yr0M5YMHjzaHMfWeYq5yxyuSM9Us5Y53Pg/nfQw/bu7L5+nDWiNL8M12AMnZQpm1doGSRrGSxUsli0nCRrB4QbUxosN3h4Xv8KpUz1mw5Y30gZ6yQM9Z2OWPdIWesEueOONdBp7tUspAoWexUsmhXsoCSxUMlixwli4WnLLY93/CdeO9bC3/Bl+SMNVHOWDvtYOdUyhlrUAhjdXv3Gz
+  msg: {"ok": true, "cmd": "startup.list", "t": "done"}
+  took 0.1s
+> {"cmd": "game.status"}
+  msg: {"on": false, "t": "game"}
+  msg: {"ok": true, "cmd": "game.status", "t": "done"}
+  took 0.0s
+> {"cmd": "tweaks.state"}
+  msg: {"combos": {"WPFMultiplaneOverlay": "Enabled"}, "t": "tweaks", "toggles": {"WPFToggleWindowSnapping": true, "WPFToggleNumLock": false, "WPFToggleHiddenFiles": false, "WPFToggleTaskbarSearch": false, "WPFToggleDisableLockscreen": false, "WPFToggleTaskbarAlignment": true, "WPFToggleStandbyFix": true, "WPFToggleS3Sleep": false, "WPFToggleLoginBlur": true, "WPFToggleShowExt": false, "WPFToggleTaskView": true, "WPFToggleStickyKeys": false, "WPFToggleGameMode": true, "WPFToggleHideSettingsHome": true, "WPFToggleBingSearch": true, "WPFToggleBatteryPercentage": false, "WPFToggleDarkMode": false, "WPFT
+  msg: {"ok": true, "cmd": "tweaks.state", "t": "done"}
+  took 0.7s
+> {"cmd": "space.scan"}
+  msg: {"status": "فحص المساحة: AppData", "t": "progress", "percent": -1}
+  msg: {"rows": [{"path": "C:\\Users\\runneradmin\\AppData", "gb": 1.42, "name": "AppData", "folder": true}, {"path": "C:\\Users\\runneradmin\\.rustup", "gb": 0.87, "name": ".rustup", "folder": true}, {"path": "C:\\Users\\runneradmin\\.dotnet", "gb": 0.17, "name": ".dotnet", "folder": true}, {"path": "C:\\Users\\runneradmin\\.cargo", "gb": 0.17, "name": ".cargo", "folder": true}, {"path": "C:\\Users\\runneradmin\\NTUSER.DAT", "gb": 0, "name": "NTUSER.DAT", "folder": true}, {"path": "C:\\Users\\runneradmin\\NTUSER.DAT{b6492989-f413-11f1-8aba-00155d04b401}.TMContainer00000000000000000002.regtrans-ms", 
+  msg: {"ok": true, "cmd": "space.scan", "t": "done"}
+  took 2.8s
+> {"cmd": "clean", "ids": ["Temp", "Thumbs"], "measure": true}
+  msg: {"status": "الملفات المؤقتة", "t": "progress", "percent": 0}
+  msg: {"line": "الملفات المؤقتة: 369.9 MB", "t": "log"}
+  msg: {"status": "كاش الصور المصغرة والأيقونات", "t": "progress", "percent": 50}
+  msg: {"line": "كاش الصور المصغرة والأيقونات: 4.0 MB", "t": "log"}
+  msg: {"line": "ممكن تحرير حوالي 0.37 GB", "t": "log"}
+  msg: {"ok": true, "cmd": "clean", "t": "done"}
+  took 0.1s
+> {"cmd": "clean", "ids": ["Temp", "Thumbs"], "measure": false}
+  msg: {"status": "الملفات المؤقتة", "t": "progress", "percent": 0}
+  msg: {"line": "الملفات المؤقتة: 327.7 MB", "t": "log"}
+  msg: {"status": "كاش الصور المصغرة والأيقونات", "t": "progress", "percent": 50}
+  msg: {"line": "كاش الصور المصغرة والأيقونات: 4.0 MB", "t": "log"}
+  msg: {"line": "تم تحرير 0.32 GB من الملفات (بدون السلة ومكونات ويندوز)", "t": "log"}
+  msg: {"ok": true, "cmd": "clean", "t": "done"}
+  took 1.5s
+> {"cmd": "tweaks.apply", "ids": ["WPFTweaksTelemetry"], "dns": "Default"}
+  msg: {"status": "Applying tweaks", "t": "progress", "percent": -1}
+  msg: {"status": "Applying Telemetry - Disable (1/1)", "t": "progress", "percent": 0}
+  out: WARNING: Service diagtrack startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service diagtrack startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service WerSvc to Disabled
+  out: HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo was not found. Creating...
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo\Enabled to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy\TailoredExperiencesWithDiagnosticDataEnabled to 0
+  out: HKCU:\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy was not found. Creating...
+  out: Set HKCU:\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy\HasAccepted to 0
+  out: Set HKCU:\Software\Microsoft\Input\TIPC\Enabled to 0
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitInkCollection to 1
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitTextCollection to 1
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore\HarvestContacts to 0
+  out: Set HKCU:\Software\Microsoft\Personalization\Settings\AcceptedPrivacyPolicy to 0
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection\AllowTelemetry to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Start_TrackProgs to 0
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities to 0
+  out: HKCU:\Software\Microsoft\Siuf\Rules was not found. Creating...
+  out: Set HKCU:\Software\Microsoft\Siuf\Rules\NumberOfSIUFInPeriod to 0
+  out: HKCU:\Software\Microsoft\Siuf\Rules\PeriodInNanoSeconds is already absent
+  out: Running Script for WPFTweaksTelemetry
+  msg: {"status": "", "t": "progress", "percent": 100}
+  msg: {"ok": true, "cmd": "tweaks.apply", "t": "done"}
+  took 0.8s
+> {"cmd": "tweaks.undo", "ids": ["WPFTweaksTelemetry"]}
+  msg: {"status": "Undoing tweaks", "t": "progress", "percent": -1}
+  msg: {"status": "Undoing Telemetry - Disable (1/1)", "t": "progress", "percent": 0}
+  out: Setting Service diagtrack to Automatic
+  out: Setting Service WerSvc to Manual
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo\Enabled
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy\TailoredExperiencesWithDiagnosticDataEnabled
+  out: Remove HKCU:\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy\HasAccepted
+  out: Remove HKCU:\Software\Microsoft\Input\TIPC\Enabled
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitInkCollection
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitTextCollection
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore\HarvestContacts
+  out: Remove HKCU:\Software\Microsoft\Personalization\Settings\AcceptedPrivacyPolicy
+  out: Remove HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection\AllowTelemetry
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Start_TrackProgs
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities
+  out: Remove HKCU:\Software\Microsoft\Siuf\Rules\NumberOfSIUFInPeriod
+  out: HKCU:\Software\Microsoft\Siuf\Rules\PeriodInNanoSeconds is already absent
+  out: Running Script for WPFTweaksTelemetry
+  msg: {"status": "", "t": "progress", "percent": 100}
+  msg: {"ok": true, "cmd": "tweaks.undo", "t": "done"}
+  took 0.1s
+> {"cmd": "game", "on": true}
+  msg: {"line": "إنشاء نقطة استعادة...", "t": "log"}
+  out: WARNING: تعذر إنشاء نقطة استعادة: This functionality is not supported on this operating system.
+  msg: {"line": "Game Mode شغال: أداء عالي، وضع الألعاب، بدون تسجيل بالخلفية، بدون تسارع ماوس. أعد التشغيل مرة وحدة.", "t": "log"}
+  msg: {"ok": true, "cmd": "game", "t": "done"}
+  took 0.3s
+> {"cmd": "game", "on": false}
+  msg: {"line": "رجعت الإعدادات زي ما كانت.", "t": "log"}
+  msg: {"ok": true, "cmd": "game", "t": "done"}
+  took 0.2s
+> {"cmd": "report"}
+  msg: {"line": "النظام: Microsoft Windows Server 2025 Datacenter (build 26100)", "t": "log"}
+  msg: {"line": "المعالج: AMD EPYC 9V74 80-Core Processor                ", "t": "log"}
+  msg: {"line": "الرام: 16.0 GB (المتاح 13.2 GB)", "t": "log"}
+  msg: {"line": "كرت الشاشة: Microsoft Hyper-V Video - تعريف 10.0.26100.1150", "t": "log"}
+  msg: {"line": "القسم C: المتاح 25.0 من 149.9 GB", "t": "log"}
+  msg: {"line": "القسم D: المتاح 219.9 من 220.0 GB", "t": "log"}
+  msg: {"line": "القرص: Microsoft NVMe Direct Disk v2 [SSD] الصحة: Healthy", "t": "log"}
+  msg: {"line": "القرص: Virtual_Disk NVME Premium [SSD] الصحة: Healthy", "t": "log"}
+  msg: {"line": "أجهزة فيها مشكلة تعريف: 1", "t": "log"}
+  msg: {"line": "  -  (code 28)", "t": "log"}
+  msg: {"line": "انطفاء مفاجئ أو شاشة زرقاء خلال 30 يوم: 0", "t": "log"}
+  msg: {"line": "انتهى الفحص.", "t": "log"}
+  msg: {"ok": true, "cmd": "report", "t": "done"}
+  took 1.6s
+> {"cmd": "drivers", "install": false}
+  msg: {"title": "NOX", "t": "ask", "message": "خدمة Windows Update معطّلة بجهازك، والتعريفات بتيجي منها. نشغّلها؟"}
+  msg: {"line": "رجّعنا شغّلنا خدمة Windows Update.", "t": "log"}
+  msg: {"line": "البحث عن تعريفات في Windows Update (ممكن ياخذ دقائق)...", "t": "log"}
+  msg: {"line": "ما في تعريفات جديدة في Windows Update.", "t": "log"}
+  msg: {"ok": true, "cmd": "drivers", "t": "done"}
+  took 7.7s
+made
+
+> {"cmd": "apps.list"}
+  msg: {"rows": [{"icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACpSURBVFhH7Y5RCsRACEPn/pfufpRCSKJVFmYo+CDQmphxrWFY6zosGezW/bGbOSA9AMyyusCuFnB5RV1gVwu4vKIusKsFbhbRySLfOCCSy/K/k9trHxDl3IwV7KZmpUA8JMrAPDXflq3/kPngaYDLuz5nHOBriMv/8SMgo0Eu7/hu5oCchrm847uZA3Ia5vKKKrvBG6lZVmU3eEPNHcwBcsBByWC3hrP8ADYDp7tNKATcAAAAAElFTkSuQmCC", "name": "7-Zip 26.06 (x64)", "id": "Microsoft.PowerShell.Core\\Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\7-Zip", "mb": 6, "version": "26.06"},
+  msg: {"ok": true, "cmd": "apps.list", "t": "done"}
+APP LISTED: True
+> {"cmd": "apps.uninstall", "id": "Microsoft.PowerShell.Core\\Registry::HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\NoxTestApp"}
+  msg: {"title": "NOX", "t": "ask", "message": "بدك تحذف البرنامج وبعدين ندوّر على بقاياه؟\nNoxTestApp"}
+  msg: {"line": "ما انعملت نقطة استعادة: This functionality is not supported on this operating system.", "t": "log"}
+  msg: {"status": "كمّل نافذة الحذف تبعت البرنامج...", "t": "progress", "percent": -1}
+  msg: {"title": "NOX", "t": "ask", "message": "البرنامج لسا موجود. إذا الحذف فشل، اختار نعم لنمسحه بالقوة. إذا إنت لغيت الحذف، اختار لا."}
+  msg: {"status": "عم ندوّر على البقايا...", "t": "progress", "percent": -1}
+  msg: {"app": "NoxTestApp", "t": "leftovers", "rows": [{"name": "C:\\Program Files\\NoxTestApp", "id": "0", "kind": "folder"}, {"name": "C:\\ProgramData\\NoxTestApp", "id": "1", "kind": "folder"}, {"name": "C:\\Users\\runneradmin\\AppData\\Local\\NoxTestApp", "id": "2", "kind": "folder"}, {"name": "C:\\Users\\runneradmin\\AppData\\Roaming\\NoxTestApp", "id": "3", "kind": "folder"}, {"name": "C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\NoxTestApp.lnk", "id": "4", "kind": "shortcut"}, {"name": "C:\\Users\\runneradmin\\Desktop\\NoxTestApp.lnk", "id": "5", "kind": "shortcut"}, {"name": "C
+  msg: {"ok": true, "cmd": "apps.uninstall", "t": "done"}
+LEFTOVERS FOUND: [["folder", "C:\\Program Files\\NoxTestApp"], ["folder", "C:\\ProgramData\\NoxTestApp"], ["folder", "C:\\Users\\runneradmin\\AppData\\Local\\NoxTestApp"], ["folder", "C:\\Users\\runneradmin\\AppData\\Roaming\\NoxTestApp"], ["shortcut", "C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\NoxTestApp.lnk"], ["shortcut", "C:\\Users\\runneradmin\\Desktop\\NoxTestApp.lnk"], ["folder", "C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\NoxTestApp"], ["registry", "HKCU:\\Software\\NoxTestApp"], ["registry", "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\NoxTestApp"], ["registry", "HKLM:\\SOFTWARE\\NoxTestApp"], ["startup", "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run  >  NoxTestApp"], ["service", "NoxTestSvc"], ["task", "\\  >  NoxTestTask"]]
+> {"cmd": "apps.purge", "ids": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]}
+  msg: {"title": "NOX", "t": "ask", "message": "نمسح 13 من البقايا؟ الملفات بتروح لسلة المحذوفات، والريجستري بينحفظ منه نسخة."}
+  msg: {"line": "انمسح: NoxTestSvc ", "t": "log"}
+  msg: {"line": "انمسح: \\ NoxTestTask", "t": "log"}
+  msg: {"line": "انمسح: HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run NoxTestApp", "t": "log"}
+  msg: {"line": "انمسح: C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\NoxTestApp.lnk ", "t": "log"}
+  msg: {"line": "انمسح: C:\\Users\\runneradmin\\Desktop\\NoxTestApp.lnk ", "t": "log"}
+  msg: {"line": "انمسح: C:\\Program Files\\NoxTestApp ", "t": "log"}
+  msg: {"line": "انمسح: C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\NoxTestApp ", "t": "log"}
+  msg: {"line": "انمسح: C:\\Users\\runneradmin\\AppData\\Local\\NoxTestApp ", "t": "log"}
+  msg: {"line": "انمسح: C:\\Users\\runneradmin\\AppData\\Roaming\\NoxTestApp ", "t": "log"}
+  msg: {"line": "انمسح: C:\\ProgramData\\NoxTestApp ", "t": "log"}
+  msg: {"line": "انمسح: HKCU:\\Software\\NoxTestApp ", "t": "log"}
+  msg: {"line": "انمسح: HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\NoxTestApp ", "t": "log"}
+  msg: {"line": "انمسح: HKLM:\\SOFTWARE\\NoxTestApp ", "t": "log"}
+  msg: {"t": "purged"}
+  msg: {"ok": true, "cmd": "apps.purge", "t": "done"}
+> {"cmd": "files.list"}
+  msg: {"status": "عم نحسب: .cargo", "t": "progress", "percent": 0}
+  msg: {"status": "عم نحسب: .docker", "t": "progress", "percent": 5}
+  msg: {"status": "عم نحسب: .dotnet", "t": "progress", "percent": 10}
+  msg: {"status": "عم نحسب: .rustup", "t": "progress", "percent": 15}
+  msg: {"status": "عم نحسب: .templateengine", "t": "progress", "percent": 20}
+  msg: {"status": "عم نحسب: AppData", "t": "progress", "percent": 25}
+  msg: {"status": "عم نحسب: Contacts", "t": "progress", "percent": 30}
+  msg: {"status": "عم نحسب: Desktop", "t": "progress", "percent": 35}
+  msg: {"status": "عم نحسب: Documents", "t": "progress", "percent": 40}
+  msg: {"status": "عم نحسب: Downloads", "t": "progress", "percent": 45}
+  msg: {"status": "عم نحسب: Favorites", "t": "progress", "percent": 50}
+  msg: {"status": "عم نحسب: Links", "t": "progress", "percent": 55}
+  msg: {"status": "عم نحسب: Music", "t": "progress", "percent": 60}
+  msg: {"status": "عم نحسب: NoxDeleteMe", "t": "progress", "percent": 65}
+  msg: {"status": "عم نحسب: Pictures", "t": "progress", "percent": 70}
+  msg: {"status": "عم نحسب: Saved Games", "t": "progress", "percent": 75}
+  msg: {"status": "عم نحسب: Searches", "t": "progress", "percent": 80}
+  msg: {"status": "عم نحسب: source", "t": "progress", "percent": 85}
+  msg: {"status": "عم نحسب: Videos", "t": "progress", "percent": 90}
+  msg: {"status": "عم نحسب: query", "t": "progress", "percent": 95}
+  msg: {"path": "C:\\Users\\runneradmin", "t": "files", "top": true, "rows": [{"folder": true, "name": "AppData", "id": "0", "mb": 1126.6, "keep": true}, {"folder": true, "name": ".rustup", "id": "1", "mb": 888.8, "keep": false}, {"folder": true, "name": ".dotnet", "id": "2", "mb": 173.7, "keep": false}, {"folder": true, "name": ".cargo", "id": "3", "mb": 171.4, "keep": false}, {"folder": true, "name": "NoxDeleteMe", "id": "4", "mb": 2, "keep": false}, {"folder": true, "name": "Links", "id": "5", "mb": 0, "keep": false}, {"folder": true, "name": "Searches", "id": "6", "mb": 0, "keep": false}, {"folde
+  msg: {"ok": true, "cmd": "files.list", "t": "done"}
+TOP: [["AppData", 1126.6, true], [".rustup", 888.8, false], [".dotnet", 173.7, false], [".cargo", 171.4, false], ["NoxDeleteMe", 2, false], ["Links", 0, false], ["Searches", 0, false], ["Pictures", 0, true], ["Music", 0, true], ["Videos", 0, true], ["Contacts", 0, false], ["Documents", 0, true], ["Favorites", 0, true], ["Saved Games", 0, false], ["Desktop", 0, true], ["Downloads", 0, true], [".docker", 0, false], ["query", 0, false], [".templateengine", 0, false], ["source", 0, false]]
+> {"cmd": "files.delete", "ids": ["0", "4"]}
+  msg: {"title": "NOX", "t": "ask", "message": "ننقلهم على سلة المحذوفات؟ (1)\nNoxDeleteMe"}
+  msg: {"line": "انمسح: C:\\Users\\runneradmin\\NoxDeleteMe", "t": "log"}
+  msg: {"status": "عم نحسب: .cargo", "t": "progress", "percent": 0}
+  msg: {"status": "عم نحسب: .docker", "t": "progress", "percent": 5}
+  msg: {"status": "عم نحسب: .dotnet", "t": "progress", "percent": 11}
+  msg: {"status": "عم نحسب: .rustup", "t": "progress", "percent": 16}
+  msg: {"status": "عم نحسب: .templateengine", "t": "progress", "percent": 21}
+  msg: {"status": "عم نحسب: AppData", "t": "progress", "percent": 26}
+  msg: {"status": "عم نحسب: Contacts", "t": "progress", "percent": 32}
+  msg: {"status": "عم نحسب: Desktop", "t": "progress", "percent": 37}
+  msg: {"status": "عم نحسب: Documents", "t": "progress", "percent": 42}
+  msg: {"status": "عم نحسب: Downloads", "t": "progress", "percent": 47}
+  msg: {"status": "عم نحسب: Favorites", "t": "progress", "percent": 53}
+  msg: {"status": "عم نحسب: Links", "t": "progress", "percent": 58}
+  msg: {"status": "عم نحسب: Music", "t": "progress", "percent": 63}
+  msg: {"status": "عم نحسب: Pictures", "t": "progress", "percent": 68}
+  msg: {"status": "عم نحسب: Saved Games", "t": "progress", "percent": 74}
+  msg: {"status": "عم نحسب: Searches", "t": "progress", "percent": 79}
+  msg: {"status": "عم نحسب: source", "t": "progress", "percent": 84}
+  msg: {"status": "عم نحسب: Videos", "t": "progress", "percent": 89}
+  msg: {"status": "عم نحسب: query", "t": "progress", "percent": 95}
+  msg: {"path": "C:\\Users\\runneradmin", "t": "files", "top": true, "rows": [{"folder": true, "name": "AppData", "id": "0", "mb": 1126.6, "keep": true}, {"folder": true, "name": ".rustup", "id": "1", "mb": 888.8, "keep": false}, {"folder": true, "name": ".dotnet", "id": "2", "mb": 173.7, "keep": false}, {"folder": true, "name": ".cargo", "id": "3", "mb": 171.4, "keep": false}, {"folder": true, "name": "Links", "id": "4", "mb": 0, "keep": false}, {"folder": true, "name": "Searches", "id": "5", "mb": 0, "keep": false}, {"folder": true, "name": "Pictures", "id": "6", "mb": 0, "keep": true}, {"folder": 
+  msg: {"ok": true, "cmd": "files.delete", "t": "done"}
+LEFT: 0 
+LOOKALIKE KEPT: True
+STORAGE FOLDER GONE: True
+APPDATA KEPT: True
+
+> {"cmd": "profile.scan"}
+  msg: {"profile": "weak", "facts": ["AMD EPYC 9V74 80-Core Processor  (2 / 4)", "RAM: 16 GB", "GPU: Microsoft Hyper-V Video", "قرص النظام: SSD - 17% فاضي"], "t": "advice", "tips": []}
+  msg: {"ok": true, "cmd": "profile.scan", "t": "done"}
+ADVICE: {"profile": "weak", "facts": ["AMD EPYC 9V74 80-Core Processor  (2 / 4)", "RAM: 16 GB", "GPU: Microsoft Hyper-V Video", "قرص النظام: SSD - 17% فاضي"], "t": "advice", "tips": []}
+> {"cmd": "profile.apply", "name": "weak"}
+  msg: {"status": "Applying tweaks", "t": "progress", "percent": -1}
+  msg: {"status": "Creating restore point", "t": "progress", "percent": 0}
+  out: HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore was not found. Creating...
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore\SystemRestorePointCreationFrequency to 0
+  out: Running Script for WPFTweaksRestorePoint
+  out: Get-ComputerRestorePoint : This functionality is not supported on this operating system.
+  out: At line:2 char:17
+  out: +       if (-not (Get-ComputerRestorePoint)) {
+  out: +                 ~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : InvalidOperation: (:) [Get-ComputerRestorePoint], ArgumentException
+  out:     + FullyQualifiedErrorId : GetComputerRestorePointNotSupported,Microsoft.PowerShell.Commands.GetComputerRestorePoin 
+  out:    tCommand
+  out: Enable-ComputerRestore : This functionality is not supported on this operating system.
+  out: At line:3 char:11
+  out: +           Enable-ComputerRestore -Drive $Env:SystemDrive
+  out: +           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : InvalidOperation: (:) [Enable-ComputerRestore], ArgumentException
+  out:     + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.EnableComputerRestoreCommand
+  out: Checkpoint-Computer : This functionality is not supported on this operating system.
+  out: At line:6 char:7
+  out: +       Checkpoint-Computer -Description "System Restore Point created  ...
+  out: +       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : InvalidOperation: (:) [Checkpoint-Computer], ArgumentException
+  out:     + FullyQualifiedErrorId : CheckpointComputerNotSupported,Microsoft.PowerShell.Commands.CheckpointComputerCommand
+  out: System Restore Point Created Successfully
+  msg: {"status": "Applying Visual Effects - Set to Best Performance (2/9)", "t": "progress", "percent": 11}
+  out: Set HKCU:\Control Panel\Desktop\DragFullWindows to 0
+  out: Set HKCU:\Control Panel\Desktop\MenuShowDelay to 200
+  out: Set HKCU:\Control Panel\Desktop\WindowMetrics\MinAnimate to 0
+  out: Set HKCU:\Control Panel\Keyboard\KeyboardDelay to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\ListviewAlphaSelect to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\ListviewShadow to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarAnimations to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects\VisualFXSetting to 3
+  out: Set HKCU:\Software\Microsoft\Windows\DWM\EnableAeroPeek to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarMn to 0
+  out: Running Script for WPFTweaksDisplay
+  msg: {"status": "", "t": "progress", "percent": 22}
+  msg: {"status": "Applying Background Apps - Disable (3/9)", "t": "progress", "percent": 22}
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\GlobalUserDisabled to 1
+  msg: {"status": "", "t": "progress", "percent": 33}
+  msg: {"status": "Applying Services - Set to Manual (4/9)", "t": "progress", "percent": 33}
+  out: WARNING: Service CscService startup type is Disabled, not Manual as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service CscService startup type is Disabled, not Manual as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service DiagTrack to Disabled
+  out: WARNING: Service MapsBroker startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service MapsBroker startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service StorSvc to Manual
+  out: WARNING: Service SharedAccess startup type is Manual, not Automatic as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service SharedAccess startup type is Manual, not Automatic as this tweak expects; leaving it unchanged.", "t": "log"}
+  msg: {"status": "", "t": "progress", "percent": 44}
+  msg: {"status": "Applying Telemetry - Disable (5/9)", "t": "progress", "percent": 44}
+  out: WARNING: Service diagtrack startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service diagtrack startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service WerSvc to Disabled
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo\Enabled to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy\TailoredExperiencesWithDiagnosticDataEnabled to 0
+  out: Set HKCU:\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy\HasAccepted to 0
+  out: Set HKCU:\Software\Microsoft\Input\TIPC\Enabled to 0
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitInkCollection to 1
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitTextCollection to 1
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore\HarvestContacts to 0
+  out: Set HKCU:\Software\Microsoft\Personalization\Settings\AcceptedPrivacyPolicy to 0
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection\AllowTelemetry to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Start_TrackProgs to 0
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities to 0
+  out: Set HKCU:\Software\Microsoft\Siuf\Rules\NumberOfSIUFInPeriod to 0
+  out: HKCU:\Software\Microsoft\Siuf\Rules\PeriodInNanoSeconds is already absent
+  out: Running Script for WPFTweaksTelemetry
+  msg: {"status": "", "t": "progress", "percent": 56}
+  msg: {"status": "Applying ConsumerFeatures - Disable (6/9)", "t": "progress", "percent": 56}
+  out: HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent was not found. Creating...
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent\DisableWindowsConsumerFeatures to 1
+  msg: {"status": "", "t": "progress", "percent": 67}
+  msg: {"status": "Applying Delivery Optimization - Disable (7/9)", "t": "progress", "percent": 67}
+  out: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization was not found. Creating...
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization\DODownloadMode to 0
+  msg: {"status": "", "t": "progress", "percent": 78}
+  msg: {"status": "Applying Activity History - Disable (8/9)", "t": "progress", "percent": 78}
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\EnableActivityFeed to 1
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities to 0
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\UploadUserActivities to 0
+  msg: {"status": "", "t": "progress", "percent": 89}
+  msg: {"status": "Applying Temporary Files - Remove (9/9)", "t": "progress", "percent": 89}
+  out: Running Script for WPFTweaksDeleteTempFiles
+  msg: {"status": "", "t": "progress", "percent": 100}
+  msg: {"line": "انطبّق البروفايل. أعد تشغيل الجهاز مرة.", "t": "log"}
+  msg: {"active": "weak", "t": "profile"}
+  msg: {"ok": true, "cmd": "profile.apply", "t": "done"}
+> {"cmd": "profile.undo"}
+  msg: {"status": "Undoing tweaks", "t": "progress", "percent": -1}
+  msg: {"status": "Undoing Visual Effects - Set to Best Performance (1/7)", "t": "progress", "percent": 0}
+  out: Set HKCU:\Control Panel\Desktop\DragFullWindows to 1
+  out: Set HKCU:\Control Panel\Desktop\MenuShowDelay to 400
+  out: Set HKCU:\Control Panel\Desktop\WindowMetrics\MinAnimate to 1
+  out: Set HKCU:\Control Panel\Keyboard\KeyboardDelay to 1
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\ListviewAlphaSelect to 1
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\ListviewShadow to 1
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarAnimations to 1
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects\VisualFXSetting to 1
+  out: Set HKCU:\Software\Microsoft\Windows\DWM\EnableAeroPeek to 1
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarMn to 1
+  out: Running Script for WPFTweaksDisplay
+  msg: {"status": "", "t": "progress", "percent": 14}
+  msg: {"status": "Undoing Background Apps - Disable (2/7)", "t": "progress", "percent": 14}
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\GlobalUserDisabled to 0
+  msg: {"status": "", "t": "progress", "percent": 29}
+  msg: {"status": "Undoing Services - Set to Manual (3/7)", "t": "progress", "percent": 29}
+  out: Setting Service CscService to Manual
+  out: Setting Service DiagTrack to Automatic
+  out: WARNING: Service MapsBroker startup type is Disabled, not Manual as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service MapsBroker startup type is Disabled, not Manual as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service StorSvc to Automatic
+  out: WARNING: Service SharedAccess startup type is Manual, not Disabled as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service SharedAccess startup type is Manual, not Disabled as this tweak expects; leaving it unchanged.", "t": "log"}
+  msg: {"status": "", "t": "progress", "percent": 43}
+  msg: {"status": "Undoing Telemetry - Disable (4/7)", "t": "progress", "percent": 43}
+  out: WARNING: Service diagtrack startup type is Automatic, not Disabled as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service diagtrack startup type is Automatic, not Disabled as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service WerSvc to Manual
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo\Enabled
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy\TailoredExperiencesWithDiagnosticDataEnabled
+  out: Remove HKCU:\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy\HasAccepted
+  out: Remove HKCU:\Software\Microsoft\Input\TIPC\Enabled
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitInkCollection
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitTextCollection
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore\HarvestContacts
+  out: Remove HKCU:\Software\Microsoft\Personalization\Settings\AcceptedPrivacyPolicy
+  out: Remove HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection\AllowTelemetry
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Start_TrackProgs
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities
+  out: Remove HKCU:\Software\Microsoft\Siuf\Rules\NumberOfSIUFInPeriod
+  out: HKCU:\Software\Microsoft\Siuf\Rules\PeriodInNanoSeconds is already absent
+  out: Running Script for WPFTweaksTelemetry
+  msg: {"status": "", "t": "progress", "percent": 57}
+  msg: {"status": "Undoing ConsumerFeatures - Disable (5/7)", "t": "progress", "percent": 57}
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent\DisableWindowsConsumerFeatures
+  msg: {"status": "", "t": "progress", "percent": 71}
+  msg: {"status": "Undoing Delivery Optimization - Disable (6/7)", "t": "progress", "percent": 71}
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization\DODownloadMode
+  msg: {"status": "", "t": "progress", "percent": 86}
+  msg: {"status": "Undoing Activity History - Disable (7/7)", "t": "progress", "percent": 86}
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\EnableActivityFeed
+  out: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities is already absent
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\UploadUserActivities
+  msg: {"status": "", "t": "progress", "percent": 100}
+  msg: {"active": "", "t": "profile"}
+  msg: {"ok": true, "cmd": "profile.undo", "t": "done"}
+> {"cmd": "profile.apply", "name": "strong"}
+  msg: {"status": "Applying tweaks", "t": "progress", "percent": -1}
+  msg: {"status": "Creating restore point", "t": "progress", "percent": 0}
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore\SystemRestorePointCreationFrequency to 0
+  out: Running Script for WPFTweaksRestorePoint
+  out: Get-ComputerRestorePoint : This functionality is not supported on this operating system.
+  out: At line:2 char:17
+  out: +       if (-not (Get-ComputerRestorePoint)) {
+  out: +                 ~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : InvalidOperation: (:) [Get-ComputerRestorePoint], ArgumentException
+  out:     + FullyQualifiedErrorId : GetComputerRestorePointNotSupported,Microsoft.PowerShell.Commands.GetComputerRestorePoin 
+  out:    tCommand
+  out: Enable-ComputerRestore : This functionality is not supported on this operating system.
+  out: At line:3 char:11
+  out: +           Enable-ComputerRestore -Drive $Env:SystemDrive
+  out: +           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : InvalidOperation: (:) [Enable-ComputerRestore], ArgumentException
+  out:     + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.EnableComputerRestoreCommand
+  out: Checkpoint-Computer : This functionality is not supported on this operating system.
+  out: At line:6 char:7
+  out: +       Checkpoint-Computer -Description "System Restore Point created  ...
+  out: +       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : InvalidOperation: (:) [Checkpoint-Computer], ArgumentException
+  out:     + FullyQualifiedErrorId : CheckpointComputerNotSupported,Microsoft.PowerShell.Commands.CheckpointComputerCommand
+  out: System Restore Point Created Successfully
+  msg: {"status": "Applying Services - Set to Manual (2/7)", "t": "progress", "percent": 14}
+  out: Setting Service CscService to Disabled
+  out: Setting Service DiagTrack to Disabled
+  out: WARNING: Service MapsBroker startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service MapsBroker startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service StorSvc to Manual
+  out: WARNING: Service SharedAccess startup type is Manual, not Automatic as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service SharedAccess startup type is Manual, not Automatic as this tweak expects; leaving it unchanged.", "t": "log"}
+  msg: {"status": "", "t": "progress", "percent": 29}
+  msg: {"status": "Applying Telemetry - Disable (3/7)", "t": "progress", "percent": 29}
+  out: WARNING: Service diagtrack startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service diagtrack startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service WerSvc to Disabled
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo\Enabled to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy\TailoredExperiencesWithDiagnosticDataEnabled to 0
+  out: Set HKCU:\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy\HasAccepted to 0
+  out: Set HKCU:\Software\Microsoft\Input\TIPC\Enabled to 0
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitInkCollection to 1
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitTextCollection to 1
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore\HarvestContacts to 0
+  out: Set HKCU:\Software\Microsoft\Personalization\Settings\AcceptedPrivacyPolicy to 0
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection\AllowTelemetry to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Start_TrackProgs to 0
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities to 0
+  out: Set HKCU:\Software\Microsoft\Siuf\Rules\NumberOfSIUFInPeriod to 0
+  out: HKCU:\Software\Microsoft\Siuf\Rules\PeriodInNanoSeconds is already absent
+  out: Running Script for WPFTweaksTelemetry
+  msg: {"status": "", "t": "progress", "percent": 43}
+  msg: {"status": "Applying ConsumerFeatures - Disable (4/7)", "t": "progress", "percent": 43}
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent\DisableWindowsConsumerFeatures to 1
+  msg: {"status": "", "t": "progress", "percent": 57}
+  msg: {"status": "Applying Activity History - Disable (5/7)", "t": "progress", "percent": 57}
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\EnableActivityFeed to 1
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities to 0
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\UploadUserActivities to 0
+  msg: {"status": "", "t": "progress", "percent": 71}
+  msg: {"status": "Applying End Task With Right Click - Enable (6/7)", "t": "progress", "percent": 71}
+  out: HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings was not found. Creating...
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings\TaskbarEndTask to 1
+  msg: {"status": "", "t": "progress", "percent": 86}
+  msg: {"status": "Applying Temporary Files - Remove (7/7)", "t": "progress", "percent": 86}
+  out: Running Script for WPFTweaksDeleteTempFiles
+  msg: {"status": "", "t": "progress", "percent": 100}
+  msg: {"line": "انطبّق البروفايل. أعد تشغيل الجهاز مرة.", "t": "log"}
+  msg: {"active": "strong", "t": "profile"}
+  msg: {"ok": true, "cmd": "profile.apply", "t": "done"}
+> {"cmd": "profile.undo"}
+  msg: {"status": "Undoing tweaks", "t": "progress", "percent": -1}
+  msg: {"status": "Undoing Services - Set to Manual (1/5)", "t": "progress", "percent": 0}
+  out: Setting Service CscService to Manual
+  out: Setting Service DiagTrack to Automatic
+  out: WARNING: Service MapsBroker startup type is Disabled, not Manual as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service MapsBroker startup type is Disabled, not Manual as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service StorSvc to Automatic
+  out: WARNING: Service SharedAccess startup type is Manual, not Disabled as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service SharedAccess startup type is Manual, not Disabled as this tweak expects; leaving it unchanged.", "t": "log"}
+  msg: {"status": "", "t": "progress", "percent": 20}
+  msg: {"status": "Undoing Telemetry - Disable (2/5)", "t": "progress", "percent": 20}
+  out: WARNING: Service diagtrack startup type is Automatic, not Disabled as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service diagtrack startup type is Automatic, not Disabled as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service WerSvc to Manual
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo\Enabled
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy\TailoredExperiencesWithDiagnosticDataEnabled
+  out: Remove HKCU:\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy\HasAccepted
+  out: Remove HKCU:\Software\Microsoft\Input\TIPC\Enabled
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitInkCollection
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitTextCollection
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore\HarvestContacts
+  out: Remove HKCU:\Software\Microsoft\Personalization\Settings\AcceptedPrivacyPolicy
+  out: Remove HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection\AllowTelemetry
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Start_TrackProgs
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities
+  out: Remove HKCU:\Software\Microsoft\Siuf\Rules\NumberOfSIUFInPeriod
+  out: HKCU:\Software\Microsoft\Siuf\Rules\PeriodInNanoSeconds is already absent
+  out: Running Script for WPFTweaksTelemetry
+  msg: {"status": "", "t": "progress", "percent": 40}
+  msg: {"status": "Undoing ConsumerFeatures - Disable (3/5)", "t": "progress", "percent": 40}
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent\DisableWindowsConsumerFeatures
+  msg: {"status": "", "t": "progress", "percent": 60}
+  msg: {"status": "Undoing Activity History - Disable (4/5)", "t": "progress", "percent": 60}
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\EnableActivityFeed
+  out: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities is already absent
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\UploadUserActivities
+  msg: {"status": "", "t": "progress", "percent": 80}
+  msg: {"status": "Undoing End Task With Right Click - Enable (5/5)", "t": "progress", "percent": 80}
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings\TaskbarEndTask
+  msg: {"status": "", "t": "progress", "percent": 100}
+  msg: {"active": "", "t": "profile"}
+  msg: {"ok": true, "cmd": "profile.undo", "t": "done"}
+> {"cmd": "profile.apply", "name": "gaming"}
+  msg: {"status": "Applying tweaks", "t": "progress", "percent": -1}
+  msg: {"status": "Creating restore point", "t": "progress", "percent": 0}
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore\SystemRestorePointCreationFrequency to 0
+  out: Running Script for WPFTweaksRestorePoint
+  out: Get-ComputerRestorePoint : This functionality is not supported on this operating system.
+  out: At line:2 char:17
+  out: +       if (-not (Get-ComputerRestorePoint)) {
+  out: +                 ~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : InvalidOperation: (:) [Get-ComputerRestorePoint], ArgumentException
+  out:     + FullyQualifiedErrorId : GetComputerRestorePointNotSupported,Microsoft.PowerShell.Commands.GetComputerRestorePoin 
+  out:    tCommand
+  out: Enable-ComputerRestore : This functionality is not supported on this operating system.
+  out: At line:3 char:11
+  out: +           Enable-ComputerRestore -Drive $Env:SystemDrive
+  out: +           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : InvalidOperation: (:) [Enable-ComputerRestore], ArgumentException
+  out:     + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.EnableComputerRestoreCommand
+  out: Checkpoint-Computer : This functionality is not supported on this operating system.
+  out: At line:6 char:7
+  out: +       Checkpoint-Computer -Description "System Restore Point created  ...
+  out: +       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : InvalidOperation: (:) [Checkpoint-Computer], ArgumentException
+  out:     + FullyQualifiedErrorId : CheckpointComputerNotSupported,Microsoft.PowerShell.Commands.CheckpointComputerCommand
+  out: System Restore Point Created Successfully
+  msg: {"status": "Applying Services - Set to Manual (2/6)", "t": "progress", "percent": 17}
+  out: Setting Service CscService to Disabled
+  out: Setting Service DiagTrack to Disabled
+  out: WARNING: Service MapsBroker startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service MapsBroker startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service StorSvc to Manual
+  out: WARNING: Service SharedAccess startup type is Manual, not Automatic as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service SharedAccess startup type is Manual, not Automatic as this tweak expects; leaving it unchanged.", "t": "log"}
+  msg: {"status": "", "t": "progress", "percent": 33}
+  msg: {"status": "Applying Telemetry - Disable (3/6)", "t": "progress", "percent": 33}
+  out: WARNING: Service diagtrack startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service diagtrack startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service WerSvc to Disabled
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo\Enabled to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy\TailoredExperiencesWithDiagnosticDataEnabled to 0
+  out: Set HKCU:\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy\HasAccepted to 0
+  out: Set HKCU:\Software\Microsoft\Input\TIPC\Enabled to 0
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitInkCollection to 1
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitTextCollection to 1
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore\HarvestContacts to 0
+  out: Set HKCU:\Software\Microsoft\Personalization\Settings\AcceptedPrivacyPolicy to 0
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection\AllowTelemetry to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Start_TrackProgs to 0
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities to 0
+  out: Set HKCU:\Software\Microsoft\Siuf\Rules\NumberOfSIUFInPeriod to 0
+  out: HKCU:\Software\Microsoft\Siuf\Rules\PeriodInNanoSeconds is already absent
+  out: Running Script for WPFTweaksTelemetry
+  msg: {"status": "", "t": "progress", "percent": 50}
+  msg: {"status": "Applying ConsumerFeatures - Disable (4/6)", "t": "progress", "percent": 50}
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent\DisableWindowsConsumerFeatures to 1
+  msg: {"status": "", "t": "progress", "percent": 67}
+  msg: {"status": "Applying Delivery Optimization - Disable (5/6)", "t": "progress", "percent": 67}
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization\DODownloadMode to 0
+  msg: {"status": "", "t": "progress", "percent": 83}
+  msg: {"status": "Applying Temporary Files - Remove (6/6)", "t": "progress", "percent": 83}
+  out: Running Script for WPFTweaksDeleteTempFiles
+  msg: {"status": "", "t": "progress", "percent": 100}
+  msg: {"line": "إنشاء نقطة استعادة...", "t": "log"}
+  out: WARNING: تعذر إنشاء نقطة استعادة: This functionality is not supported on this operating system.
+  msg: {"line": "Game Mode شغال: أداء عالي، وضع الألعاب، بدون تسجيل بالخلفية، بدون تسارع ماوس. أعد التشغيل مرة وحدة.", "t": "log"}
+  msg: {"line": "انطبّق البروفايل. أعد تشغيل الجهاز مرة.", "t": "log"}
+  msg: {"active": "gaming", "t": "profile"}
+  msg: {"ok": true, "cmd": "profile.apply", "t": "done"}
+> {"cmd": "profile.undo"}
+  msg: {"status": "Undoing tweaks", "t": "progress", "percent": -1}
+  msg: {"status": "Undoing Services - Set to Manual (1/4)", "t": "progress", "percent": 0}
+  out: Setting Service CscService to Manual
+  out: Setting Service DiagTrack to Automatic
+  out: WARNING: Service MapsBroker startup type is Disabled, not Manual as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service MapsBroker startup type is Disabled, not Manual as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service StorSvc to Automatic
+  out: WARNING: Service SharedAccess startup type is Manual, not Disabled as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service SharedAccess startup type is Manual, not Disabled as this tweak expects; leaving it unchanged.", "t": "log"}
+  msg: {"status": "", "t": "progress", "percent": 25}
+  msg: {"status": "Undoing Telemetry - Disable (2/4)", "t": "progress", "percent": 25}
+  out: WARNING: Service diagtrack startup type is Automatic, not Disabled as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service diagtrack startup type is Automatic, not Disabled as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service WerSvc to Manual
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo\Enabled
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy\TailoredExperiencesWithDiagnosticDataEnabled
+  out: Remove HKCU:\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy\HasAccepted
+  out: Remove HKCU:\Software\Microsoft\Input\TIPC\Enabled
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitInkCollection
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitTextCollection
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore\HarvestContacts
+  out: Remove HKCU:\Software\Microsoft\Personalization\Settings\AcceptedPrivacyPolicy
+  out: Remove HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection\AllowTelemetry
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Start_TrackProgs
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities
+  out: Remove HKCU:\Software\Microsoft\Siuf\Rules\NumberOfSIUFInPeriod
+  out: HKCU:\Software\Microsoft\Siuf\Rules\PeriodInNanoSeconds is already absent
+  out: Running Script for WPFTweaksTelemetry
+  msg: {"status": "", "t": "progress", "percent": 50}
+  msg: {"status": "Undoing ConsumerFeatures - Disable (3/4)", "t": "progress", "percent": 50}
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent\DisableWindowsConsumerFeatures
+  msg: {"status": "", "t": "progress", "percent": 75}
+  msg: {"status": "Undoing Delivery Optimization - Disable (4/4)", "t": "progress", "percent": 75}
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization\DODownloadMode
+  msg: {"status": "", "t": "progress", "percent": 100}
+  msg: {"line": "رجعت الإعدادات زي ما كانت.", "t": "log"}
+  msg: {"active": "", "t": "profile"}
+  msg: {"ok": true, "cmd": "profile.undo", "t": "done"}
+> {"cmd": "tweaks.apply", "ids": ["WPFTweaksActivity", "WPFTweaksConsumerFeatures", "WPFTweaksDisableExplorerAutoDiscovery", "WPFTweaksWPBT", "WPFTweaksLocation", "WPFTweaksServices", "WPFTweaksTelemetry", "WPFTweaksDeliveryOptimization", "WPFTweaksDiskCleanup", "WPFTweaksDeleteTempFiles", "WPFTweaksEndTaskOnTaskbar", "WPFTweaksRestorePoint"], "dns": "Default"}
+  msg: {"status": "Applying tweaks", "t": "progress", "percent": -1}
+  msg: {"status": "Creating restore point", "t": "progress", "percent": 0}
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore\SystemRestorePointCreationFrequency to 0
+  out: Running Script for WPFTweaksRestorePoint
+  out: Get-ComputerRestorePoint : This functionality is not supported on this operating system.
+  out: At line:2 char:17
+  out: +       if (-not (Get-ComputerRestorePoint)) {
+  out: +                 ~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : InvalidOperation: (:) [Get-ComputerRestorePoint], ArgumentException
+  out:     + FullyQualifiedErrorId : GetComputerRestorePointNotSupported,Microsoft.PowerShell.Commands.GetComputerRestorePoin 
+  out:    tCommand
+  out: Enable-ComputerRestore : This functionality is not supported on this operating system.
+  out: At line:3 char:11
+  out: +           Enable-ComputerRestore -Drive $Env:SystemDrive
+  out: +           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : InvalidOperation: (:) [Enable-ComputerRestore], ArgumentException
+  out:     + FullyQualifiedErrorId : Microsoft.PowerShell.Commands.EnableComputerRestoreCommand
+  out: Checkpoint-Computer : This functionality is not supported on this operating system.
+  out: At line:6 char:7
+  out: +       Checkpoint-Computer -Description "System Restore Point created  ...
+  out: +       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : InvalidOperation: (:) [Checkpoint-Computer], ArgumentException
+  out:     + FullyQualifiedErrorId : CheckpointComputerNotSupported,Microsoft.PowerShell.Commands.CheckpointComputerCommand
+  out: System Restore Point Created Successfully
+  msg: {"status": "Applying Activity History - Disable (2/12)", "t": "progress", "percent": 8}
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\EnableActivityFeed to 1
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities to 0
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\UploadUserActivities to 0
+  msg: {"status": "", "t": "progress", "percent": 17}
+  msg: {"status": "Applying ConsumerFeatures - Disable (3/12)", "t": "progress", "percent": 17}
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent\DisableWindowsConsumerFeatures to 1
+  msg: {"status": "", "t": "progress", "percent": 25}
+  msg: {"status": "Applying File Explorer Automatic Folder Discovery - Disable (4/12)", "t": "progress", "percent": 25}
+  out: Running Script for WPFTweaksDisableExplorerAutoDiscovery
+  out: Saved folder views to C:\Users\runneradmin\AppData\Local\winutil\FolderViews
+  out: Removed HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\BagMRU
+  out:     Hive: HKEY_CURRENT_USER\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders
+  out: Name                           Property                                                                                
+  out: ----                           --------                                                                                
+  out: Shell                                                                                                                  
+  out: Created HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell
+  out: FolderType   : NotSpecified
+  out: PSPath       : Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\Software\Classes\Local 
+  out:                Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders\Shell
+  out: PSParentPath : Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\Software\Classes\Local 
+  out:                Settings\Software\Microsoft\Windows\Shell\Bags\AllFolders
+  out: PSChildName  : Shell
+  out: PSDrive      : HKCU
+  out: PSProvider   : Microsoft.PowerShell.Core\Registry
+  out: Set FolderType to NotSpecified
+  out: Please sign out and back in or restart your computer to apply the changes!
+  msg: {"status": "", "t": "progress", "percent": 33}
+  msg: {"status": "Applying Windows Platform Binary Table (WPBT) - Disable (5/12)", "t": "progress", "percent": 33}
+  out: Set HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\DisableWpbtExecution to 1
+  msg: {"status": "", "t": "progress", "percent": 42}
+  msg: {"status": "Applying Location Tracking - Disable (6/12)", "t": "progress", "percent": 42}
+  out: Setting Service lfsvc to Disabled
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\Value to Deny
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Sensor\Overrides\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}\SensorPermissionState to 0
+  out: Set HKLM:\SYSTEM\Maps\AutoUpdateEnabled to 0
+  msg: {"status": "", "t": "progress", "percent": 50}
+  msg: {"status": "Applying Services - Set to Manual (7/12)", "t": "progress", "percent": 50}
+  out: Setting Service CscService to Disabled
+  out: Setting Service DiagTrack to Disabled
+  out: WARNING: Service MapsBroker startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service MapsBroker startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service StorSvc to Manual
+  out: WARNING: Service SharedAccess startup type is Manual, not Automatic as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service SharedAccess startup type is Manual, not Automatic as this tweak expects; leaving it unchanged.", "t": "log"}
+  msg: {"status": "", "t": "progress", "percent": 58}
+  msg: {"status": "Applying Telemetry - Disable (8/12)", "t": "progress", "percent": 58}
+  out: WARNING: Service diagtrack startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service diagtrack startup type is Disabled, not Automatic as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service WerSvc to Disabled
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo\Enabled to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy\TailoredExperiencesWithDiagnosticDataEnabled to 0
+  out: Set HKCU:\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy\HasAccepted to 0
+  out: Set HKCU:\Software\Microsoft\Input\TIPC\Enabled to 0
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitInkCollection to 1
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitTextCollection to 1
+  out: Set HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore\HarvestContacts to 0
+  out: Set HKCU:\Software\Microsoft\Personalization\Settings\AcceptedPrivacyPolicy to 0
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection\AllowTelemetry to 0
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Start_TrackProgs to 0
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities to 0
+  out: Set HKCU:\Software\Microsoft\Siuf\Rules\NumberOfSIUFInPeriod to 0
+  out: HKCU:\Software\Microsoft\Siuf\Rules\PeriodInNanoSeconds is already absent
+  out: Running Script for WPFTweaksTelemetry
+  msg: {"status": "", "t": "progress", "percent": 67}
+  msg: {"status": "Applying Delivery Optimization - Disable (9/12)", "t": "progress", "percent": 67}
+  out: Set HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization\DODownloadMode to 0
+  msg: {"status": "", "t": "progress", "percent": 75}
+  msg: {"status": "Applying Disk Cleanup - Run (10/12)", "t": "progress", "percent": 75}
+  out: Running Script for WPFTweaksDiskCleanup
+  out: Deployment Image Servicing and Management tool
+  out: Version: 10.0.26100.5074
+  out: Image Version: 10.0.26100.34034
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [==                         5.0%                           ] 
+  out: [===========================65.0%=====                     ] 
+  out: [===========================65.0%=====                     ] 
+  out: [===========================65.0%=====                     ] 
+  out: [===========================65.0%=====                     ] 
+  out: [===========================65.0%=====                     ] 
+  out: [===========================65.0%=====                     ] 
+  out: [===========================70.0%========                  ] 
+  out: [===========================70.0%========                  ] 
+  out: The operation completed successfully.
+  msg: {"status": "", "t": "progress", "percent": 83}
+  msg: {"status": "Applying Temporary Files - Remove (11/12)", "t": "progress", "percent": 83}
+  out: Running Script for WPFTweaksDeleteTempFiles
+  msg: {"status": "", "t": "progress", "percent": 92}
+  msg: {"status": "Applying End Task With Right Click - Enable (12/12)", "t": "progress", "percent": 92}
+  out: Set HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings\TaskbarEndTask to 1
+  msg: {"status": "", "t": "progress", "percent": 100}
+  msg: {"ok": true, "cmd": "tweaks.apply", "t": "done"}
+> {"cmd": "tweaks.undo", "ids": ["WPFTweaksActivity", "WPFTweaksConsumerFeatures", "WPFTweaksDisableExplorerAutoDiscovery", "WPFTweaksWPBT", "WPFTweaksLocation", "WPFTweaksServices", "WPFTweaksTelemetry", "WPFTweaksDeliveryOptimization", "WPFTweaksDeleteTempFiles", "WPFTweaksEndTaskOnTaskbar", "WPFTweaksRestorePoint"]}
+  msg: {"status": "Undoing tweaks", "t": "progress", "percent": -1}
+  msg: {"status": "Undoing Activity History - Disable (1/11)", "t": "progress", "percent": 0}
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\EnableActivityFeed
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\UploadUserActivities
+  msg: {"status": "", "t": "progress", "percent": 9}
+  msg: {"status": "Undoing ConsumerFeatures - Disable (2/11)", "t": "progress", "percent": 9}
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\CloudContent\DisableWindowsConsumerFeatures
+  msg: {"status": "", "t": "progress", "percent": 18}
+  msg: {"status": "Undoing File Explorer Automatic Folder Discovery - Disable (3/11)", "t": "progress", "percent": 18}
+  out: Running Script for WPFTweaksDisableExplorerAutoDiscovery
+  out: Removed HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\Bags
+  out: Restored folder views from C:\Users\runneradmin\AppData\Local\winutil\FolderViews
+  out: Please sign out and back in or restart your computer to apply the changes!
+  msg: {"status": "", "t": "progress", "percent": 27}
+  msg: {"status": "Undoing Windows Platform Binary Table (WPBT) - Disable (4/11)", "t": "progress", "percent": 27}
+  out: Remove HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\DisableWpbtExecution
+  msg: {"status": "", "t": "progress", "percent": 36}
+  msg: {"status": "Undoing Location Tracking - Disable (5/11)", "t": "progress", "percent": 36}
+  out: Setting Service lfsvc to Manual
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location\Value to Allow
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Sensor\Overrides\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}\SensorPermissionState to 1
+  out: Set HKLM:\SYSTEM\Maps\AutoUpdateEnabled to 1
+  msg: {"status": "", "t": "progress", "percent": 45}
+  msg: {"status": "Undoing Services - Set to Manual (6/11)", "t": "progress", "percent": 45}
+  out: Setting Service CscService to Manual
+  out: Setting Service DiagTrack to Automatic
+  out: WARNING: Service MapsBroker startup type is Disabled, not Manual as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service MapsBroker startup type is Disabled, not Manual as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service StorSvc to Automatic
+  out: WARNING: Service SharedAccess startup type is Manual, not Disabled as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service SharedAccess startup type is Manual, not Disabled as this tweak expects; leaving it unchanged.", "t": "log"}
+  msg: {"status": "", "t": "progress", "percent": 55}
+  msg: {"status": "Undoing Telemetry - Disable (7/11)", "t": "progress", "percent": 55}
+  out: WARNING: Service diagtrack startup type is Automatic, not Disabled as this tweak expects; leaving it unchanged.
+  msg: {"line": "WARN Service - Service diagtrack startup type is Automatic, not Disabled as this tweak expects; leaving it unchanged.", "t": "log"}
+  out: Setting Service WerSvc to Manual
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo\Enabled
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy\TailoredExperiencesWithDiagnosticDataEnabled
+  out: Remove HKCU:\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy\HasAccepted
+  out: Remove HKCU:\Software\Microsoft\Input\TIPC\Enabled
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitInkCollection
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\RestrictImplicitTextCollection
+  out: Remove HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore\HarvestContacts
+  out: Remove HKCU:\Software\Microsoft\Personalization\Settings\AcceptedPrivacyPolicy
+  out: Remove HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection\AllowTelemetry
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\Start_TrackProgs
+  out: HKLM:\SOFTWARE\Policies\Microsoft\Windows\System\PublishUserActivities is already absent
+  out: Remove HKCU:\Software\Microsoft\Siuf\Rules\NumberOfSIUFInPeriod
+  out: HKCU:\Software\Microsoft\Siuf\Rules\PeriodInNanoSeconds is already absent
+  out: Running Script for WPFTweaksTelemetry
+  msg: {"status": "", "t": "progress", "percent": 64}
+  msg: {"status": "Undoing Delivery Optimization - Disable (8/11)", "t": "progress", "percent": 64}
+  out: Remove HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization\DODownloadMode
+  msg: {"status": "", "t": "progress", "percent": 73}
+  msg: {"status": "Undoing Temporary Files - Remove (9/11)", "t": "progress", "percent": 73}
+  msg: {"status": "", "t": "progress", "percent": 82}
+  msg: {"status": "Undoing End Task With Right Click - Enable (10/11)", "t": "progress", "percent": 82}
+  out: Remove HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings\TaskbarEndTask
+  msg: {"status": "", "t": "progress", "percent": 91}
+  msg: {"status": "Undoing Restore Point - Create (11/11)", "t": "progress", "percent": 91}
+  out: Set HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore\SystemRestorePointCreationFrequency to 1440
+  msg: {"status": "", "t": "progress", "percent": 100}
+  msg: {"ok": true, "cmd": "tweaks.undo", "t": "done"}
+
+> {"cmd": "game.add", "path": "C:\\OwnGame\\mygame.exe"}
+  msg: {"apps": [{"mb": 85, "icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAKQSURBVFhH7ZfJTmpBEIb7oZB5OMigDCYGEsLyGA0bFryJGzcSkAWzEB8A34DkJAoCiqIQhueomyrTJ337tnhuYKedfAkrvqq/u4rA2O/58ccwDN0wDLBCsVi0TC6Xs4KOBfwj+gpZsg2FTMlvAezk5ASQZDJJJBIJk3g8TsRiMZPj42Pi6OjIJBqNEpFIxCQcDpuEQiHi8PCQCAaDJoyLRTkXi3IuFuVcLMq3iUW5pmkEFbAPsSjfJhblgUAAmCxPp9PQ7/fh/f2d7uh/4ubir+IWxRwmd4zyzWYD6/UaptMpXFxcfCv+rmsuFuV+v5+gAsS4397eYLVawXK5hMViAZPJBM7Pz3e6Z7lrLvf5fMDku8aOX15eYD6fw8fHB13F09MTnJ2d7Ry3KOYw+YEh2PFoNILZbEaJvL6+wsPDA+i6vpNY
+  msg: {"ok": true, "cmd": "game.add", "t": "done"}
+> {"cmd": "game.library"}
+  msg: {"apps": [{"mb": 85, "icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAKQSURBVFhH7ZfJTmpBEIb7oZB5OMigDCYGEsLyGA0bFryJGzcSkAWzEB8A34DkJAoCiqIQhueomyrTJ337tnhuYKedfAkrvqq/u4rA2O/58ccwDN0wDLBCsVi0TC6Xs4KOBfwj+gpZsg2FTMlvAezk5ASQZDJJJBIJk3g8TsRiMZPj42Pi6OjIJBqNEpFIxCQcDpuEQiHi8PCQCAaDJoyLRTkXi3IuFuVcLMq3iUW5pmkEFbAPsSjfJhblgUAAmCxPp9PQ7/fh/f2d7uh/4ubir+IWxRwmd4zyzWYD6/UaptMpXFxcfCv+rmsuFuV+v5+gAsS4397eYLVawXK5hMViAZPJBM7Pz3e6Z7lrLvf5fMDku8aOX15eYD6fw8fHB13F09MTnJ2d7Ry3KOYw+YEh2PFoNILZbEaJvL6+wsPDA+i6vpNY
+  msg: {"ok": true, "cmd": "game.library", "t": "done"}
+GAMES: [["Fake Quest", "Epic", true], ["Fake Shooter", "Steam", true], ["mygame", "", true]]
+CHECKS: [["وضع الألعاب تبع ويندوز", false], ["التسجيل بالخلفية مطفي", false], ["جدولة كرت الشاشة", false], ["تسارع الماوس مطفي", false], ["خطة طاقة أداء عالي", true]]
+BACKGROUND: ["WindowsTerminal", "cleanmgr"]
+> {"cmd": "tasks.list"}
+  msg: {"rows": [{"icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAARISURBVFhH7ZbvT1pnFMf5E/xTfLFky16AgGAVgavEZXvXLpEm21RQUBS1aP0BIlqWJVtfabt1S5qm0yVL1Nagdf1lsbZgZ9dO6eovZquM6hS15Wznud4L93muP7bXnuTkhuTe53Oe85zvl0ehOImTkAllRei0tnYaCs/FqJyHU+fmxeexszn7OQenmuegqHUBjB2vOJpNQuMIJyzBNAhZeuEtlPbuQkkgBVz3FnD+TTB3vQGT7y8wetdwIShu/xMMbStgOL9EFi/0/EGKRlhB03MoaPwN9O5Z0NU/AZ0rCnr3UzB2vvbQbNx9Ln7IwHtSYL+cksBN3nVcBIrbV6G4LQ6G88s8vOUAeAMPz697TH6bvOs2mk/ajwuTAi68E+Hzq2nAGI3uSuEd2fBFKGp5CYWeF/Lweh7OH+88mHyJXJqPBfQhlIfvQUnPDn
+  msg: {"ok": true, "cmd": "tasks.list", "t": "done"}
+> {"cmd": "proc.act", "id": 2816, "action": "end"}
+  msg: {"title": "NOX", "t": "ask", "message": "ننهي البرنامج؟ الشغل غير المحفوظ بيضيع.\nmygame"}
+  msg: {"ok": true, "cmd": "proc.act", "t": "done"}
+PROCESS GONE: True
+
+> {"cmd": "tasks.list"}
+  msg: {"rows": [{"icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAARISURBVFhH7ZbvT1pnFMf5E/xTfLFky16AgGAVgavEZXvXLpEm21RQUBS1aP0BIlqWJVtfabt1S5qm0yVL1Nagdf1lsbZgZ9dO6eovZquM6hS15Wznud4L93muP7bXnuTkhuTe53Oe85zvl0ehOImTkAllRei0tnYaCs/FqJyHU+fmxeexszn7OQenmuegqHUBjB2vOJpNQuMIJyzBNAhZeuEtlPbuQkkgBVz3FnD+TTB3vQGT7y8wetdwIShu/xMMbStgOL9EFi/0/EGKRlhB03MoaPwN9O5Z0NU/AZ0rCnr3UzB2vvbQbNx9Ln7IwHtSYL+cksBN3nVcBIrbV6G4LQ6G88s8vOUAeAMPz697TH6bvOs2mk/ajwuTAi68E+Hzq2nAGI3uSuEd2fBFKGp5CYWeF/Lweh7OH+88mHyJXJqPBfQhlIfvQUnPDn
+  msg: {"ok": true, "cmd": "tasks.list", "t": "done"}
+> {"cmd": "proc.act", "id": 704, "action": "delete"}
+  msg: {"title": "NOX", "t": "ask", "message": "ننهيه وننقل ملفه على سلة المحذوفات؟\nC:\\OwnGame\\mygame.exe"}
+  msg: {"line": "انمسح: C:\\OwnGame\\mygame.exe", "t": "log"}
+  msg: {"ok": true, "cmd": "proc.act", "t": "done"}
+FILE GONE: True
+
+> {"cmd": "startup.list"}
+  msg: {"rows": [{"icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAQ6SURBVFhH7ZdJUxtHGIa7csgl5Wv+QKr8K3InDtjYmMUs3gR2glOFi2AIYMBICO0ICwEOIBCrWIRYQuLExLk6AeEDJ+fk3MgFtIxm0wJvqme0DFoMclLKIZmqt3rU0+p+vne+7ukm5P/r376MFluXWmtAIaXVmdWEkA8JIR8QvdF88vvbA+y/+QP7b97+o/qyw5a1pBCEkI8lCIPJyv+648Xf0c7uHna9r7G7J2vH+xq/7e5JSm9LFQf4hBDyEdHqzHyIExAJiwiLwntI/p+YRelt6Rh8OJoAuEgIuUC0OhNPKwupDIBoLCY92N5+hZe/7J9L2z+/QiwakeT1erMqEfmnD6Yl0fusALE4AO24vHsVFT1uVPauoEqzjBv9S6jWL6HW7ELtwAJu2uZwyz4rtf3z4ABhgcuwOl15Adw1bEJl2oDKvI4G6xru2T
+  msg: {"ok": true, "cmd": "startup.list", "t": "done"}
+> {"cmd": "startup.remove", "id": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run|NoxStartTest"}
+  msg: {"title": "NOX", "t": "ask", "message": "نشيله من بدء التشغيل؟ البرنامج نفسه بيضل.\nNoxStartTest"}
+  msg: {"line": "انشال من بدء التشغيل: NoxStartTest", "t": "log"}
+  msg: {"ok": true, "cmd": "startup.remove", "t": "done"}
+STARTUP GONE: True
+
+
+> {"cmd": "game.add", "path": "C:\\LongGame\\quest.exe"}
+  msg: {"apps": [{"mb": 85, "icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAKQSURBVFhH7ZfJTmpBEIb7oZB5OMigDCYGEsLyGA0bFryJGzcSkAWzEB8A34DkJAoCiqIQhueomyrTJ337tnhuYKedfAkrvqq/u4rA2O/58ccwDN0wDLBCsVi0TC6Xs4KOBfwj+gpZsg2FTMlvAezk5ASQZDJJJBIJk3g8TsRiMZPj42Pi6OjIJBqNEpFIxCQcDpuEQiHi8PCQCAaDJoyLRTkXi3IuFuVcLMq3iUW5pmkEFbAPsSjfJhblgUAAmCxPp9PQ7/fh/f2d7uh/4ubir+IWxRwmd4zyzWYD6/UaptMpXFxcfCv+rmsuFuV+v5+gAsS4397eYLVawXK5hMViAZPJBM7Pz3e6Z7lrLvf5fMDku8aOX15eYD6fw8fHB13F09MTnJ2d7Ry3KOYw+YEh2PFoNILZbEaJvL6+wsPDA+i6vpNY
+  msg: {"ok": true, "cmd": "game.add", "t": "done"}
+> {"cmd": "game.library"}
+  msg: {"apps": [{"mb": 85, "icon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAKQSURBVFhH7ZfJTmpBEIb7oZB5OMigDCYGEsLyGA0bFryJGzcSkAWzEB8A34DkJAoCiqIQhueomyrTJ337tnhuYKedfAkrvqq/u4rA2O/58ccwDN0wDLBCsVi0TC6Xs4KOBfwj+gpZsg2FTMlvAezk5ASQZDJJJBIJk3g8TsRiMZPj42Pi6OjIJBqNEpFIxCQcDpuEQiHi8PCQCAaDJoyLRTkXi3IuFuVcLMq3iUW5pmkEFbAPsSjfJhblgUAAmCxPp9PQ7/fh/f2d7uh/4ubir+IWxRwmd4zyzWYD6/UaptMpXFxcfCv+rmsuFuV+v5+gAsS4397eYLVawXK5hMViAZPJBM7Pz3e6Z7lrLvf5fMDku8aOX15eYD6fw8fHB13F09MTnJ2d7Ry3KOYw+YEh2PFoNILZbEaJvL6+wsPDA+i6vpNY
+  msg: {"ok": true, "cmd": "game.library", "t": "done"}
+> {"cmd": "game.play", "id": "own:C:\\LongGame\\quest.exe"}
+  msg: {"line": "إنشاء نقطة استعادة...", "t": "log"}
+  out: WARNING: تعذر إنشاء نقطة استعادة: This functionality is not supported on this operating system.
+  msg: {"line": "Game Mode شغال: أداء عالي، وضع الألعاب، بدون تسجيل بالخلفية، بدون تسارع ماوس. أعد التشغيل مرة وحدة.", "t": "log"}
+  msg: {"on": true, "t": "game"}
+  msg: {"line": "عم نشغّل quest...", "t": "log"}
+  msg: {"line": "اللعبة أخذت أولوية عالية.", "t": "log"}
+  msg: {"ok": true, "cmd": "game.play", "t": "done"}
+play took 2.8s
+GAME RUNNING, PRIORITY: High
+
+
+> {"cmd": "game", "on": false}
+  msg: {"line": "رجعت الإعدادات زي ما كانت.", "t": "log"}
+  msg: {"ok": true, "cmd": "game", "t": "done"}
+
+> {"cmd": "overlay.status"}
+  msg: {"off": false, "t": "overlay"}
+  msg: {"ok": true, "cmd": "overlay.status", "t": "done"}
+OVERLAY STATUS BEFORE: {"off": false, "t": "overlay"}
+> {"cmd": "overlay.toggle", "off": true}
+  msg: {"line": "اوفرليهات الألعاب مخفية (Xbox Game Bar، Discord). الحماية الفورية والفايروول ما انلمسوا.", "t": "log"}
+  msg: {"off": true, "t": "overlay"}
+  msg: {"ok": true, "cmd": "overlay.toggle", "t": "done"}
+OVERLAY OFF: {"off": true, "t": "overlay"}
+OVERLAY POLICY (should be 0):
+0
+
+DISCORD AFTER OFF:
+{"IS_OVERLAY_ENABLED": false, "OTHER": 1}
+
+
+
+> {"cmd": "overlay.toggle", "off": false}
+  msg: {"line": "رجّعنا اوفرليهات الألعاب متل ما كانت.", "t": "log"}
+  msg: {"off": false, "t": "overlay"}
+  msg: {"ok": true, "cmd": "overlay.toggle", "t": "done"}
+OVERLAY ON AGAIN: {"off": false, "t": "overlay"}
+OVERLAY POLICY CLEARED:
+
+DISCORD RESTORED:
+{"IS_OVERLAY_ENABLED": true, "OTHER": 1}
+
+
+
+
+> {"cmd": "scale.status"}
+  msg: {"on": false, "t": "scale"}
+  msg: {"ok": true, "cmd": "scale.status", "t": "done"}
+SCALE STATUS BEFORE: {"on": false, "t": "scale"}
+> {"cmd": "scale.toggle", "on": true}
+  msg: {"line": "ضبطنا مقياس الشاشة 100%. سجّل خروج ورجوع مرة وحدة عشان يبين بكل مكان.", "t": "log"}
+  msg: {"on": true, "t": "scale"}
+  msg: {"ok": true, "cmd": "scale.toggle", "t": "done"}
+SCALE ON: {"on": true, "t": "scale"}
+SCALE DPI (should be 96):
+96
+
+> {"cmd": "scale.toggle", "on": false}
+  msg: {"line": "رجّعنا مقياس الشاشة متل ما كان. سجّل خروج ورجوع مرة وحدة عشان يبين.", "t": "log"}
+  msg: {"on": false, "t": "scale"}
+  msg: {"ok": true, "cmd": "scale.toggle", "t": "done"}
+SCALE OFF: {"on": false, "t": "scale"}
+FAILED SO FAR: []
+> {"cmd": "temps.read"}
+  msg: {"gpu": null, "t": "temps", "cpu": null, "state": "missing"}
+  msg: {"ok": true, "cmd": "temps.read", "t": "done"}
+TEMPS BEFORE: {"gpu": null, "t": "temps", "cpu": null, "state": "missing"}
+> {"cmd": "temps.enable"}
+  msg: {"title": "NOX", "t": "ask", "message": "لقراءة حرارة المعالج بينزّل NOX أداتين مجانيتين: LibreHardwareMonitor (من nuget.org) وتعريف PawnIO (عن طريق winget). بعض برامج الحماية من الغش أو الأنتي فايروس ممكن تعترض على تعريفات الهاردوير. نكمّل؟"}
+  msg: {"status": "عم ننزّل librehardwaremonitorlib...", "t": "progress", "percent": -1}
+  msg: {"status": "عم ننزّل diskinfotoolkit...", "t": "progress", "percent": -1}
+  msg: {"status": "عم ننزّل blacksharp.core...", "t": "progress", "percent": -1}
+  msg: {"status": "عم ننزّل system.memory...", "t": "progress", "percent": -1}
+  msg: {"status": "عم ننزّل system.buffers...", "t": "progress", "percent": -1}
+  msg: {"status": "عم ننزّل system.numerics.vectors...", "t": "progress", "percent": -1}
+  msg: {"status": "عم ننزّل system.runtime.compilerservices.unsafe...", "t": "progress", "percent": -1}
+  msg: {"status": "عم ننزّل hidsharp...", "t": "progress", "percent": -1}
+  msg: {"status": "عم ننزّل ramspdtoolkit-ndd...", "t": "progress", "percent": -1}
+  msg: {"status": "عم ننزّل system.threading.accesscontrol...", "t": "progress", "percent": -1}
+  msg: {"status": "عم ننزّل system.security.accesscontrol...", "t": "progress", "percent": -1}
+  msg: {"status": "عم ننزّل system.security.principal.windows...", "t": "progress", "percent": -1}
+  msg: {"status": "عم نثبّت تعريف PawnIO...", "t": "progress", "percent": -1}
+  out:    - 
+  out:   ███████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  1024 KB / 4.20 MB
+  out:   ██████████████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  2.00 MB / 4.20 MB
+  out:   █████████████████████▒▒▒▒▒▒▒▒▒  3.00 MB / 4.20 MB
+  out:   ████████████████████████████▒▒  4.00 MB / 4.20 MB
+  out:   ██████████████████████████████  4.20 MB / 4.20 MB
+  out:   ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  0%
+  out:   ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  0%
+  out:   ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  1%
+  out:   ████████████████████▒▒▒▒▒▒▒▒▒▒  67%
+  out:   ████████████████████▒▒▒▒▒▒▒▒▒▒  68%
+  out:   ███████████████████████▒▒▒▒▒▒▒  77%
+  out:   █████████████████████████▒▒▒▒▒  85%
+  out:   ███████████████████████████▒▒▒  93%
+  out:   ███████████████████████████▒▒▒  93%
+  out:   ██████████████████████████████  100%
+  out:    - 
+  out: Found PawnIO [namazso.PawnIO] Version 2.2.0
+  out: This application is licensed to you by its owner.
+  out: Microsoft is not responsible for, nor does it grant any licenses to, third-party packages.
+  out: Downloading https://github.com/namazso/PawnIO.Setup/releases/download/2.2.0/PawnIO_setup.exe
+  out:    - 
+  out:    \ 
+  out:    | 
+  out:    / 
+  out:   ██████████████████████████████  3.25 MB / 3.25 MB
+  out: Successfully verified installer hash
+  out: Starting package install...
+  out:    - 
+  out:    \ 
+  out: Successfully installed
+  msg: {"line": "قراءة الحرارة جاهزة.", "t": "log"}
+  msg: {"gpu": null, "t": "temps", "cpu": null, "state": "ok"}
+  msg: {"ok": true, "cmd": "temps.enable", "t": "done"}
+TEMPS ENABLE: {"gpu": null, "t": "temps", "cpu": null, "state": "ok"}
+> {"cmd": "temps.read"}
+  msg: {"gpu": null, "t": "temps", "cpu": null, "state": "ok"}
+  msg: {"ok": true, "cmd": "temps.read", "t": "done"}
+TEMPS AGAIN: {"gpu": null, "t": "temps", "cpu": null, "state": "ok"}
+SENSOR FILES: BlackSharp.Core.dll DiskInfoToolkit.dll HidSharp.dll LibreHardwareMonitorLib.dll RAMSPDToolkit-NDD.dll ready.txt System.Buffers.dll System.Memory.dll System.Numerics.Vectors.dll System.Runtime.CompilerServices.Unsafe.dll System.Security.AccessControl.dll System.Security.Principal.Windows.dll System.Threading.AccessControl.dll Running
+> {"cmd": "defender.status"}
+  msg: {"known": true, "tamper": false, "t": "defender", "permanent": false, "on": false}
+  msg: {"ok": true, "cmd": "defender.status", "t": "done"}
+DEFENDER: {"known": true, "tamper": false, "t": "defender", "permanent": false, "on": false}
+> {"cmd": "defender.toggle", "on": false, "restart": true}
+  msg: {"title": "NOX", "t": "ask", "message": "نطفي الحماية لحد أول إعادة تشغيل، لبرنامج واحد محتاج هيك؟ NOX بيرجعها شغالة لحاله بعدها."}
+  msg: {"line": "مطفية لحد أول إعادة تشغيل. رح ترجع تشتغل لحالها.", "t": "log"}
+  msg: {"known": true, "tamper": false, "t": "defender", "permanent": false, "on": false}
+  msg: {"ok": true, "cmd": "defender.toggle", "t": "done"}
+DEFENDER OFF/RESTART: {"known": true, "tamper": false, "t": "defender", "permanent": false, "on": false}
+RESTORE TASK EXISTS: True
+> {"cmd": "defender.toggle", "on": true}
+  msg: {"line": "الحماية الفورية شغالة.", "t": "log"}
+  msg: {"known": true, "tamper": false, "t": "defender", "permanent": false, "on": false}
+  msg: {"ok": true, "cmd": "defender.toggle", "t": "done"}
+DEFENDER ON: {"known": true, "tamper": false, "t": "defender", "permanent": false, "on": false}
+> {"cmd": "defender.toggle", "on": false, "permanent": true}
+  msg: {"title": "NOX", "t": "ask", "message": "نطفي Defender تماماً، متل أداة Defender Control؟ بتضل مطفية حتى بعد إعادة التشغيل، لحد ما ترجعها من هاي الصفحة. جهازك بيضل مكشوف طول هالوقت."}
+  msg: {"line": "Defender مطفية، حتى بعد إعادة التشغيل. ارجع لهون لما تحب ترجعها.", "t": "log"}
+  msg: {"known": true, "tamper": false, "t": "defender", "permanent": true, "on": false}
+  msg: {"ok": true, "cmd": "defender.toggle", "t": "done"}
+DEFENDER OFF/PERMANENT: {"known": true, "tamper": false, "t": "defender", "permanent": true, "on": false}
+PERMANENT REGISTRY (should be 1): 1
+PERMANENT TASK (may be missing on this runner): 
+> {"cmd": "defender.toggle", "on": true}
+  msg: {"line": "الحماية الفورية شغالة.", "t": "log"}
+  msg: {"known": true, "tamper": false, "t": "defender", "permanent": false, "on": false}
+  msg: {"ok": true, "cmd": "defender.toggle", "t": "done"}
+DEFENDER ON AGAIN: {"known": true, "tamper": false, "t": "defender", "permanent": false, "on": false}
+PERMANENT REGISTRY CLEARED (should be empty): 
+> {"cmd": "report.health", "path": "C:\\NoxReport.txt"}
+  out: Get-NetIPInterface : No MSFT_NetIPInterface objects found with property 'InterfaceIndex' equal to '5'.  Verify the 
+  out: value of the property and retry.
+  out: At C:\Windows\system32\WindowsPowerShell\v1.0\Modules\NetTCPIP\NetIPConfiguration.psm1:81 char:29
+  out: + ... nterfaces = Get-NetIPInterface -InterfaceIndex $InterfaceIndex -Inclu ...
+  out: +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : ObjectNotFound: (5:UInt32) [Get-NetIPInterface], CimJobException
+  out:     + FullyQualifiedErrorId : CmdletizationQuery_NotFound_InterfaceIndex,Get-NetIPInterface
+  msg: {"line": "انحفظ التقرير: C:\\NoxReport.txt", "t": "log"}
+  msg: {"ok": true, "cmd": "report.health", "t": "done"}
+REPORT LINES: 22
+
+> {"cmd": "drivers.backup"}
+  msg: {"line": "عم نصدّر التعريفات (ممكن ياخذ دقيقة)...", "t": "log"}
+  msg: {"line": "انحفظ 13 تعريف بمجلد C:\\ProgramData\\NOX\\drivers. انسخ هاد المجلد لمكان آمن قبل ما تعمل فورمات.", "t": "log"}
+  msg: {"path": "C:\\ProgramData\\NOX\\drivers", "t": "driverbackup", "count": 13}
+  msg: {"ok": true, "cmd": "drivers.backup", "t": "done"}
+> {"cmd": "drivers.status"}
+  msg: {"path": "C:\\ProgramData\\NOX\\drivers", "t": "driverbackup", "count": 13}
+  msg: {"ok": true, "cmd": "drivers.status", "t": "done"}
+DRIVER BACKUP STATUS: {"path": "C:\\ProgramData\\NOX\\drivers", "t": "driverbackup", "count": 13}
+> {"cmd": "drivers.restore", "path": "C:\\ProgramData\\NOX\\drivers"}
+  msg: {"line": "عم نركّب التعريفات من C:\\ProgramData\\NOX\\drivers (ممكن ياخذ دقيقة)...", "t": "log"}
+  msg: {"line": "ممكن بعض التعريفات ما انركبت: Microsoft PnP Utility  Adding driver package:  azihsmvf.inf_amd64_dde07a43cfb2e997\\AziHsmVf.inf Driver package added successfully. (Already exists in the system) Published Name:         oem10.inf  Adding driver package:  ipoib6x.inf_amd64_5cba8d0e9e0bec9d\\ipoib6x.inf Driver package added successfully. (Already exists in the system) Published Name:         oem0.inf  Adding driver package:  manavf.inf_amd64_6f5bc91789288f81\\manavf.inf Driver package added successfully. (Already exists in the system) Published Name:         oem6.inf  Adding driver packag
+  msg: {"ok": true, "cmd": "drivers.restore", "t": "done"}
+
+> {"cmd": "duplicates.scan"}
+  msg: {"line": "عم ندوّر على ملفات مكررة (ممكن ياخذ شوي)...", "t": "log"}
+  msg: {"status": "عم نفحص ملفات نفس الحجم...", "t": "progress", "percent": 100}
+  msg: {"t": "duplicates", "reclaimMb": 0, "groups": [{"files": [{"path": "C:\\Users\\runneradmin\\Documents\\NoxDupTest\\b.txt", "id": "0", "keep": true}, {"path": "C:\\Users\\runneradmin\\Documents\\NoxDupTest\\a.txt", "id": "1", "keep": false}], "mb": 0.02, "id": "0", "copies": 2}]}
+  msg: {"ok": true, "cmd": "duplicates.scan", "t": "done"}
+DUPLICATES FOUND: [{"files": [{"path": "C:\\Users\\runneradmin\\Documents\\NoxDupTest\\b.txt", "id": "0", "keep": true}, {"path": "C:\\Users\\runneradmin\\Documents\\NoxDupTest\\a.txt", "id": "1", "keep": false}], "mb": 0.02, "id": "0", "copies": 2}]
+> {"cmd": "duplicates.delete", "ids": ["1"]}
+  msg: {"line": "انمسح: C:\\Users\\runneradmin\\Documents\\NoxDupTest\\a.txt", "t": "log"}
+  msg: {"line": "عم ندوّر على ملفات مكررة (ممكن ياخذ شوي)...", "t": "log"}
+  msg: {"t": "duplicates", "reclaimMb": 0, "groups": []}
+  msg: {"ok": true, "cmd": "duplicates.delete", "t": "done"}
+DUP FILES LEFT: 1
+
+> {"cmd": "autoclean.status"}
+  msg: {"on": false, "t": "autoclean"}
+  msg: {"ok": true, "cmd": "autoclean.status", "t": "done"}
+AUTOCLEAN STATUS BEFORE: {"on": false, "t": "autoclean"}
+> {"cmd": "autoclean.toggle", "on": true}
+  msg: {"line": "التنظيف الأسبوعي التلقائي شغال (أيام الأحد الساعة 3 فجرًا).", "t": "log"}
+  msg: {"on": true, "t": "autoclean"}
+  msg: {"ok": true, "cmd": "autoclean.toggle", "t": "done"}
+AUTOCLEAN ON: {"on": true, "t": "autoclean"}
+AUTOCLEAN TASK EXISTS: True
+
+auto-clean run exit code: 0
+     0.0s [app] ========== NOX 3.0.0 started 2026-12-30 00:57:18 ==========
+     0.0s [auto] scheduled cleanup starting
+     5.5s [auto] scheduled cleanup finished, ok=true
+
+AUTOCLEAN LOG: 0.0s [app] ========== NOX 3.0.0 started 2026-12-30 00:57:18 ==========
+     0.0s [auto] scheduled cleanup starting
+     5.5s [auto] scheduled cleanup finished, ok=true
+> {"cmd": "autoclean.toggle", "on": false}
+  msg: {"line": "التنظيف الأسبوعي التلقائي مطفي.", "t": "log"}
+  msg: {"on": false, "t": "autoclean"}
+  msg: {"ok": true, "cmd": "autoclean.toggle", "t": "done"}
+AUTOCLEAN OFF: {"on": false, "t": "autoclean"}
+AUTOCLEAN TASK GONE: True
+> {"cmd": "score.get"}
+  msg: {"history": [{"score": 95, "date": "2026-12-30"}], "defenderOn": true, "t": "score", "free": 17, "score": 95, "startup": 3}
+  msg: {"ok": true, "cmd": "score.get", "t": "done"}
+SCORE: {"history": [{"score": 95, "date": "2026-12-30"}], "defenderOn": true, "t": "score", "free": 17, "score": 95, "startup": 3}
+> {"cmd": "battery.report"}
+  msg: {"known": false, "t": "battery"}
+  msg: {"ok": true, "cmd": "battery.report", "t": "done"}
+BATTERY: {"known": false, "t": "battery"}
+> {"cmd": "privacy.clean"}
+  msg: {"line": "منظّف الخصوصية: انحذف 3 عنصر (ملفات أخيرة، Jump Lists، سجل البحث والتشغيل).", "t": "log"}
+  msg: {"ok": true, "t": "privacy_done", "cleared": 3}
+  msg: {"ok": true, "cmd": "privacy.clean", "t": "done"}
+PRIVACY: {"ok": true, "t": "privacy_done", "cleared": 3}
+> {"cmd": "focus.start", "minutes": 1, "apps": []}
+  out: New-Item : Cannot delete a subkey tree because the subkey does not exist.
+  out: At line:15277 char:5
+  out: +     New-Item -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\P ...
+  out: +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  out:     + CategoryInfo          : WriteError: (HKEY_CURRENT_US...shNotifications:String) [New-Item], ArgumentException
+  out:     + FullyQualifiedErrorId : System.ArgumentException,Microsoft.PowerShell.Commands.NewItemCommand
+  msg: {"line": "وضع التركيز شغال لمدة 1 دقيقة. الإشعارات مكتومة.", "t": "log"}
+  msg: {"t": "focus", "minutes": 1, "on": true}
+  msg: {"ok": true, "cmd": "focus.start", "t": "done"}
+0
+
+FOCUS TOAST OFF: 0
+> {"cmd": "focus.stop"}
+  msg: {"line": "وضع التركيز وقف. الإشعارات رجعت.", "t": "log"}
+  msg: {"on": false, "t": "focus"}
+  msg: {"ok": true, "cmd": "focus.stop", "t": "done"}
+1
+
+FOCUS TOAST ON: 1
+> {"cmd": "clean.compare", "ids": ["Temp"]}
+  msg: {"status": "الملفات المؤقتة", "t": "progress", "percent": 0}
+  msg: {"line": "الملفات المؤقتة: 0.0 MB", "t": "log"}
+  msg: {"line": "تم تحرير 0.00 GB من الملفات (بدون السلة ومكونات ويندوز)", "t": "log"}
+  msg: {"before": {"defenderOn": true, "score": 95, "free": 17, "startup": 3}, "t": "compare", "after": {"defenderOn": true, "score": 95, "free": 17, "startup": 3}}
+  msg: {"ok": true, "cmd": "clean.compare", "t": "done"}
+COMPARE: {"before": {"defenderOn": true, "score": 95, "free": 17, "startup": 3}, "t": "compare", "after": {"defenderOn": true, "score": 95, "free": 17, "startup": 3}}
+> {"cmd": "drives.list"}
+  msg: {"items": [], "t": "drives"}
+  msg: {"ok": true, "cmd": "drives.list", "t": "done"}
+REMOVABLE DRIVES: {"items": [], "t": "drives"}
+> {"cmd": "drives.scan", "letter": "Z:"}
+  msg: {"ok": false, "t": "drivescan"}
+  msg: {"ok": true, "cmd": "drives.scan", "t": "done"}
+DRIVE SCAN (bogus): {"ok": false, "t": "drivescan"}
+FAILED: []

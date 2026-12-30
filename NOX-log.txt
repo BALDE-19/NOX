@@ -1,0 +1,98 @@
+     0.0s [app] ========== NOX 3.0.0 started 2026-12-30 00:57:18 ==========
+     0.0s [auto] scheduled cleanup starting
+     5.5s [auto] scheduled cleanup finished, ok=true
+     0.0s [app] ========== NOX 3.0.0 started 2026-12-30 00:57:40 ==========
+     5.9s [q] > score.get
+     6.0s [q] > static
+     6.0s [q] > game.status
+     6.1s [q] stderr: engine boot, PowerShell 5.1.26100.34029
+     6.6s [q] engine ready
+     9.6s [q] < score.get ok=true
+     9.7s [q] < shortcut ok=true
+     9.7s [q] > temps.read
+    12.9s [q] stderr: Get-NetIPInterface : No MSFT_NetIPInterface objects found with property 'InterfaceIndex' equal to '5'.  Verify the 
+    12.9s [q] stderr: value of the property and retry.
+    12.9s [q] stderr: At C:\Windows\system32\WindowsPowerShell\v1.0\Modules\NetTCPIP\NetIPConfiguration.psm1:81 char:29
+    12.9s [q] stderr: + ... nterfaces = Get-NetIPInterface -InterfaceIndex $InterfaceIndex -Inclu ...
+    12.9s [q] stderr: +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    12.9s [q] stderr:     + CategoryInfo          : ObjectNotFound: (5:UInt32) [Get-NetIPInterface], CimJobException
+    12.9s [q] stderr:     + FullyQualifiedErrorId : CmdletizationQuery_NotFound_InterfaceIndex,Get-NetIPInterface
+    13.8s [q] < static ok=true
+    13.8s [q] < game.status ok=true
+    14.3s [q] < temps.read ok=true
+    17.7s [q] > temps.read
+    17.9s [q] < temps.read ok=true
+    21.7s [q] > temps.read
+    21.9s [q] < temps.read ok=true
+    25.7s [q] > temps.read
+    25.9s [q] < temps.read ok=true
+    38.3s [q] > tasks.list
+    38.6s [q] < tasks.list ok=true
+    50.4s [q] > apps.list
+    51.1s [q] < apps.list ok=true
+    62.5s [q] > appx.list
+    63.2s [q] < appx.list ok=true
+    74.6s [q] > startup.list
+    74.6s [q] > game.status
+    74.6s [q] > overlay.status
+    74.6s [q] > scale.status
+    74.6s [j] > game.library
+    74.7s [q] < startup.list ok=true
+    74.7s [q] < game.status ok=true
+    74.7s [q] < overlay.status ok=true
+    74.7s [q] < scale.status ok=true
+    74.8s [j] stderr: engine boot, PowerShell 5.1.26100.34029
+    75.3s [j] engine ready
+    75.5s [j] < game.library ok=true
+    86.7s [q] > tweaks.state
+    87.5s [q] < tweaks.state ok=true
+   111.0s [q] > autoclean.status
+   111.1s [q] < autoclean.status ok=true
+   123.2s [q] > autoclean.status
+   123.2s [q] < autoclean.status ok=true
+   124.2s [j] > clean
+   124.3s [j] الملفات المؤقتة: 42.2 MB
+   124.3s [j] كاش تحديثات ويندوز: 0.0 MB
+   124.3s [j] تقارير وملفات الأعطال: 0.0 MB
+   124.4s [j] كاش الصور المصغرة والأيقونات: 3.0 MB
+   124.4s [j] كاش Shader لكرت الشاشة: 0.0 MB
+   124.4s [j] ممكن تحرير حوالي 0.04 GB
+   124.4s [j] < clean ok=true
+   154.2s [j] > clean
+   154.2s [j] الملفات المؤقتة: 0.0 MB
+   156.3s [j] كاش تحديثات ويندوز: 0.0 MB
+   156.3s [j] تقارير وملفات الأعطال: 0.0 MB
+   156.3s [j] كاش الصور المصغرة والأيقونات: 3.0 MB
+   156.3s [j] كاش Shader لكرت الشاشة: 0.0 MB
+   156.3s [j] تم تحرير 0.00 GB من الملفات (بدون السلة ومكونات ويندوز)
+   159.5s [j] < clean ok=true
+   184.3s [q] > profile.status
+   184.3s [q] < profile.status ok=true
+   187.4s [j] > profile.scan
+   188.7s [j] < profile.scan ok=true
+   207.5s [q] > drives.list
+   207.5s [q] < drives.list ok=true
+   208.5s [j] > files.list
+   208.9s [j] < files.list ok=true
+   228.6s [q] > appx.list
+   228.8s [q] < appx.list ok=true
+   237.8s [q] > startup.list
+   237.8s [q] > game.status
+   237.8s [q] > overlay.status
+   237.8s [q] > scale.status
+   237.8s [j] > game.library
+   237.8s [j] < game.library ok=true
+   237.8s [q] < startup.list ok=true
+   237.8s [q] < game.status ok=true
+   237.8s [q] < overlay.status ok=true
+   237.8s [q] < scale.status ok=true
+   257.9s [q] > tasks.list
+   258.0s [q] < tasks.list ok=true
+   269.7s [q] > temps.read
+   269.9s [q] < temps.read ok=true
+   273.7s [q] > temps.read
+   273.9s [q] < temps.read ok=true
+   277.2s [q] > defender.status
+   277.2s [q] > drivers.status
+   277.2s [q] < defender.status ok=true
+   277.2s [q] < drivers.status ok=true

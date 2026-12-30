@@ -1,0 +1,23 @@
+features: 'ميزات ويندوز\nثبّت المحدد\nتفعيل .NET Framework\nيفعّل .NET Framework للبرامج القديمة.\nتفعيل Hyper-V\nيفعّل Hyper-V للأجهزة الوهمية.\nمكونات الوسائط القديمة\nيفعّل مكونات الوسائط القديمة و DirectPlay للألعاب القديمة.\nتفعيل لينكس WSL\nيفعّل لينكس داخل ويندوز WSL.\nتفعيل NFS\nيفعّل مشاركة الملفات NFS.\nنسخ يومي'
+tasks: 'مدير المهام\n\nاكبس يمين على أي برنامج لخيارات أكتر.\n\nتحديث\nإنهاء المحدد\npowershell\nPID 8576\n289 MB\nMsMpEng\nPID 3988\n174 MB\nexplorer\nPID 8140\n159 MB\nmsedgewebview2\nPID 9388\n151 MB\nTiWorker\nPID 10080\n131 MB\nStartMenuExperienceHost\nPID 8800\n131 MB\nSearchHost\nPID 8824\n110 MB\nmsedgewebview2\nPID 10116\n108 '
+uninstall: 'إزالة البرامج\nتحديث\nتطبيقات ويندوز المدمجة\n7-Zip 26.06 (x64)\n26.06 • 6 MB\nاحذف من الجذور\nAWS Command Line Interface v2\n2.43.7.0 • 209 MB\nاحذف من الجذور\nAWS SAM Command Line Interface\n1.175.0 • 350 MB\nاحذف من الجذور\nAzure Cosmos DB Emulator\n2.14.29 • 2576 MB\nاحذف من الجذور\nCMake\n4.5.0 • 163 MB\nاحذف م'
+appx: 'تطبيقات ويندوز المدمجة\n\nهدول موجودين على جهازك.\n\nاحذف\nالمقترح\nحدد الكل\nمسح التحديد\nالموجودة (1)\nالمحذوفة (33)\nFeedback Hub\nإرسال الملاحظات لمايكروسوفت'
+game: 'وضع الألعاب\n\nوضع الألعاب مطفي\n\nاكبس العب على أي لعبة و NOX بيعمل الباقي.\n\nشغّل\n○ وضع الألعاب تبع ويندوز\n○ التسجيل بالخلفية مطفي\n○ جدولة كرت الشاشة\n○ تسارع الماوس مطفي\n✓ خطة طاقة أداء عالي\n\nإخفاء اوفرليهات الألعاب\n\nبتخفي Xbox Game Bar واوفرلاي Discord وقت اللعب. ما بتلمس Defender ولا الفايروول ولا تح'
+tweaks: 'التويكات\n\nالمفاتيح بتتطبق فوراً، والمعلّم بيتطبق بالزر.\n\nDNS: بدون تغيير\nDNS: DHCP\nDNS: Fastest\nDNS: Google\nDNS: Cloudflare\nDNS: Cloudflare_Malware\nDNS: Cloudflare_Malware_Adult\nDNS: Open_DNS\nDNS: Quad9\nDNS: AdGuard_Ads_Trackers\nDNS: AdGuard_Ads_Trackers_Malware_Adult\nطبّق\nتراجع\nالأساسي\nالخفيف\nالمتق'
+install: 'تثبيت البرامج\nWinGet\nChocolatey\nثبّت\nاحذف\nحدّث الكل\nاكشف المثبّت\nمسح التحديد\nحفظ\nتحميل\nالمتصفحات\nBrave · FOSS\nBrave is a privacy-focused web browser that blocks ads and trackers, offering a faster and safer browsing experience.\nChrome\nGoogle Chrome is a widely used web browser known for its speed, s'
+cleanup: 'التنظيف\n\nالفحص بيفرجيك الحجم قبل الحذف.\n\nفحص\nنظّف\n\nتنظيف أسبوعي تلقائي\n\nبينظّف الملفات المؤقتة وكاش التحديثات وكاش Shader كل أحد الساعة 3 فجرًا، من غير ما يفتح نافذة.\n\nمنظّف الخصوصية\n\nبيمسح الملفات الأخيرة وJump Lists والكليبورد وسجل البحث والتشغيل.\n\nنظّف آثار الخصوصية\n\nوضع تركيز/مذاكرة\n\nبتكتم الإشع'
+game page: 'وضع الألعاب\n\nوضع الألعاب مطفي\n\nاكبس العب على أي لعبة و NOX بيعمل الباقي.\n\nشغّل\n○ وضع الألعاب تبع ويندوز\n○ التسجيل بالخلفية مطفي\n○ جدولة كرت الشاشة\n○ تسارع الماوس مطفي\n✓ خطة طاقة أداء عالي\n\nإخفاء اوفرليهات الألعاب\n\nبتخفي Xbox Game Bar واوفرلاي Discord وقت اللعب. ما بتلمس Defender ولا الفايروول ولا تحديثات ويندوز.\n\nاخفيها\n\nمقياس الشاشة 100%\n\nبعض الألعاب بتبين أو بتحس غلط لما الشاشة مقيسة. بدها تسجيل خروج ورجوع مرة وحدة عشان تطبق.\n\nاضبطها 100%\nألعابي\nبرامج الخلفية\nبدء التشغيل\nأضف لعبة\nتحديث\n\nFake Quest\n\nEpic\n\nالعب\n\nFake Shooter\n\nSteam\n\nالعب\n\nmygame\n\nإنت ضفتها\n\nالعب\n\nquest\n\nإنت ضفتها\n\nالعب'
+menu: 'إنهاء\nسكّر\nافتح مكان الملف\nاحذف البرنامج'
+home: 'الإصلاح والحماية\nالفيروسات (Microsoft Defender)\n\nالحماية الفورية (شغالة)\n\nطفّيها بس لبرنامج محتاج هيك، وما تنسى ترجعها.\n\nأطفي لحد إعادة التشغيل\nأطفي\nأطفي تماماً\nفحص سريع وحذف\nفحص كامل وحذف\nممكن ياخذ ساعات\nفحص قبل الإقلاع\nبيعيد تشغيل الجهاز\nويندوز\nإصلاح ويندوز\nCHKDSK + DISM + SFC\nنزّل الملفات الناقصة\nVC++ • .NET • DirectX\nإعادة ضبط الشبكة\nإصلاح تحديثات ويندوز\nنقطة استعادة\nإعادة ضبط الجهاز\nأداة ويند'
+log panel: الملفات المؤقتة: 42.2 MB
+كاش تحديثات ويندوز: 0.0 MB
+تقارير وملفات الأعطال: 0.0 MB
+كاش الصور المصغرة والأيقونات: 3.0 MB
+كاش Shader لكرت الشاشة: 0.0 MB
+ممكن تحرير حوالي 0.04 GB
+الملفات المؤقتة: 0.0 MB
+كاش تحديثات ويندوز: 0.0 MB
+تقارير وملفات الأعطال: 0.0 MB
+كاش الصور المصغرة والأيقونات: 3.0 MB
+كاش Shader لكرت الشاشة: 0.0 MB
+تم تحرير 0.00 GB من الملفات (بدون السلة ومكونات ويندوز)

@@ -1,0 +1,3 @@
+SUCCESS: The scheduled task "NOX-Test-Trigger2" has successfully been created.
+schtasks exit: 0
+EXISTS: True
